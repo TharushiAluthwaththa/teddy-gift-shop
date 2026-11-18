@@ -1,4 +1,5 @@
 
+import React, { useEffect, useState } from "react";
 import {
   Package,
   ShoppingBag,
@@ -9,117 +10,240 @@ import {
   CheckCircle,
   Truck,
 } from "lucide-react";
+
+import api from "../../services/api";
 import "./AdminDashboard.css";
 
-const stats = [
+const initialStats = [
   {
     title: "Total Revenue",
-    value: "Rs. 245,000",
-    change: "+12.5%",
+    key: "total_revenue",
     icon: DollarSign,
     color: "pink",
   },
   {
     title: "Total Orders",
-    value: "156",
-    change: "+8.2%",
+    key: "total_orders",
     icon: ShoppingBag,
     color: "purple",
   },
   {
     title: "Total Products",
-    value: "48",
-    change: "+4.3%",
+    key: "total_products",
     icon: Package,
     color: "orange",
   },
   {
     title: "Total Customers",
-    value: "120",
-    change: "+10.1%",
+    key: "total_customers",
     icon: Users,
     color: "green",
   },
 ];
 
-const orders = [
-  { id: "#TL1001", customer: "Nimal Perera", product: "Classic Brown Teddy", amount: "Rs. 4,500", status: "Delivered" },
-  { id: "#TL1002", customer: "Kasuni Silva", product: "Graduation Teddy", amount: "Rs. 6,500", status: "Processing" },
-  { id: "#TL1003", customer: "Amali Fernando", product: "Gift Box", amount: "Rs. 2,000", status: "Pending" },
-  { id: "#TL1004", customer: "Sahan Kumara", product: "Cute Teddy Bear", amount: "Rs. 3,000", status: "Shipped" },
-];
-
-const sales = [
-  { day: "Mon", height: 45 },
-  { day: "Tue", height: 70 },
-  { day: "Wed", height: 55 },
-  { day: "Thu", height: 90 },
-  { day: "Fri", height: 65 },
-  { day: "Sat", height: 100 },
-  { day: "Sun", height: 78 },
-];
-
 function AdminDashboard() {
+  const [stats, setStats] = useState({
+    total_revenue: 0,
+    total_orders: 0,
+    total_products: 0,
+    total_customers: 0,
+  });
+
+  const [orderSummary, setOrderSummary] = useState({
+    pending: 0,
+    processing: 0,
+    delivered: 0,
+  });
+
+  const [sales, setSales] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  const fetchDashboard = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/admin/dashboard");
+      const data = response.data;
+
+      if (data.success) {
+        setStats(data.stats || {});
+        setOrderSummary(data.order_summary || {});
+        setSales(data.weekly_sales || []);
+        setOrders(data.recent_orders || []);
+      }
+    } catch (err) {
+      console.error("Dashboard loading error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Dashboard data loading failed."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatMoney = (amount) => {
+    return `Rs. ${Number(amount || 0).toLocaleString("en-LK", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  };
+
   const getStatusIcon = (status) => {
-    if (status === "Delivered") return <CheckCircle size={14} />;
-    if (status === "Shipped") return <Truck size={14} />;
-    if (status === "Processing") return <Clock size={14} />;
+    const value = String(status || "").toLowerCase();
+
+    if (value === "delivered") {
+      return <CheckCircle size={14} />;
+    }
+
+    if (value === "shipped") {
+      return <Truck size={14} />;
+    }
+
+    if (value === "processing" || value === "ready") {
+      return <Package size={14} />;
+    }
+
     return <Clock size={14} />;
   };
+
+  const maxSales = Math.max(
+    1,
+    ...sales.map((item) => Number(item.amount || 0))
+  );
+
+  if (loading) {
+    return (
+      <div className="admin-dashboard dashboard-loading">
+        Loading Dashboard...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="admin-dashboard dashboard-error">
+        <p>{error}</p>
+        <button onClick={fetchDashboard}>
+          Try Again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-dashboard">
       <div className="dashboard-heading">
         <div>
           <h1>Dashboard Overview</h1>
-          <p>Here is what's happening in your TeddyLove store today.</p>
+          <p>
+            Here is what's happening in your TeddyLove store today.
+          </p>
         </div>
-        <span className="dashboard-date">🧸 TeddyLove Store</span>
+
+        <div className="dashboard-heading-actions">
+          <span className="dashboard-date">
+            🧸 TeddyLove Store
+          </span>
+
+          <button
+            className="dashboard-refresh"
+            onClick={fetchDashboard}
+          >
+            ↻ Refresh
+          </button>
+        </div>
       </div>
 
+      {/* Dashboard Statistics */}
+
       <div className="dashboard-stats">
-        {stats.map((item) => {
+        {initialStats.map((item) => {
           const Icon = item.icon;
+          const value = stats[item.key] || 0;
 
           return (
-            <div className="dashboard-stat-card" key={item.title}>
+            <div
+              className="dashboard-stat-card"
+              key={item.key}
+            >
               <div className={`stat-icon ${item.color}`}>
                 <Icon size={23} />
               </div>
+
               <p>{item.title}</p>
-              <h2>{item.value}</h2>
+
+              <h2>
+                {item.key === "total_revenue"
+                  ? formatMoney(value)
+                  : Number(value).toLocaleString("en-LK")}
+              </h2>
+
               <span className="stat-change">
-                <TrendingUp size={14} /> {item.change} this month
+                <TrendingUp size={14} />
+                Live database data
               </span>
             </div>
           );
         })}
       </div>
 
+      {/* Sales and Order Summary */}
+
       <div className="dashboard-content-grid">
         <section className="dashboard-panel sales-panel">
           <div className="dashboard-panel-heading">
             <div>
               <h3>Sales Overview</h3>
-              <p>Your weekly sales performance</p>
+              <p>Paid revenue during the last 7 days</p>
             </div>
-            <span className="sales-period">This Week</span>
+
+            <span className="sales-period">
+              Last 7 Days
+            </span>
           </div>
 
           <div className="sales-chart">
-            {sales.map((item) => (
-              <div className="sales-chart-column" key={item.day}>
-                <div className="sales-bar-area">
+            {sales.map((item, index) => {
+              const amount = Number(item.amount || 0);
+              const height = (amount / maxSales) * 100;
+
+              return (
+                <div
+                  className="sales-chart-column"
+                  key={`${item.day}-${index}`}
+                >
                   <div
-                    className="sales-bar"
-                    style={{ height: `${item.height}%` }}
-                  />
+                    className="sales-bar-area"
+                    title={formatMoney(amount)}
+                  >
+                    <div
+                      className="sales-bar"
+                      style={{
+                        height: `${
+                          amount > 0 ? Math.max(height, 4) : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
+
+                  <span>{item.day}</span>
                 </div>
-                <span>{item.day}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
-          <p className="chart-note">Illustrative chart — connect actual sales data from the API.</p>
+
+          <p className="chart-note">
+            Sales are calculated using Paid Revenue records.
+          </p>
         </section>
 
         <section className="dashboard-panel quick-panel">
@@ -127,21 +251,41 @@ function AdminDashboard() {
           <p>Current order status</p>
 
           <div className="quick-order-item">
-            <span className="quick-order-icon pending"><Clock size={18} /></span>
-            <div><strong>12</strong><small>Pending Orders</small></div>
+            <span className="quick-order-icon pending">
+              <Clock size={18} />
+            </span>
+
+            <div>
+              <strong>{orderSummary.pending || 0}</strong>
+              <small>Pending Orders</small>
+            </div>
           </div>
 
           <div className="quick-order-item">
-            <span className="quick-order-icon processing"><Package size={18} /></span>
-            <div><strong>18</strong><small>Processing Orders</small></div>
+            <span className="quick-order-icon processing">
+              <Package size={18} />
+            </span>
+
+            <div>
+              <strong>{orderSummary.processing || 0}</strong>
+              <small>Processing Orders</small>
+            </div>
           </div>
 
           <div className="quick-order-item">
-            <span className="quick-order-icon delivered"><CheckCircle size={18} /></span>
-            <div><strong>126</strong><small>Completed Orders</small></div>
+            <span className="quick-order-icon delivered">
+              <CheckCircle size={18} />
+            </span>
+
+            <div>
+              <strong>{orderSummary.delivered || 0}</strong>
+              <small>Completed Orders</small>
+            </div>
           </div>
         </section>
       </div>
+
+      {/* Recent Orders */}
 
       <section className="dashboard-panel recent-orders-panel">
         <div className="dashboard-panel-heading">
@@ -149,7 +293,10 @@ function AdminDashboard() {
             <h3>Recent Orders</h3>
             <p>Latest customer orders in your store</p>
           </div>
-          <a href="/admin/orders">View All Orders →</a>
+
+          <a href="/admin/orders">
+            View All Orders →
+          </a>
         </div>
 
         <div className="admin-table-wrapper">
@@ -163,21 +310,48 @@ function AdminDashboard() {
                 <th>Status</th>
               </tr>
             </thead>
+
             <tbody>
-              {orders.map((order) => (
-                <tr key={order.id}>
-                  <td className="order-id">{order.id}</td>
-                  <td>{order.customer}</td>
-                  <td>{order.product}</td>
-                  <td>{order.amount}</td>
-                  <td>
-                    <span className={`order-status ${order.status.toLowerCase()}`}>
-                      {getStatusIcon(order.status)}
-                      {order.status}
-                    </span>
+              {orders.length > 0 ? (
+                orders.map((order, index) => (
+                  <tr key={`${order.id}-${index}`}>
+                    <td className="order-id">
+                      {order.id}
+                    </td>
+
+                    <td>{order.customer || "-"}</td>
+
+                    <td>
+                      <div>{order.product || "-"}</div>
+                      <small>{order.type}</small>
+                    </td>
+
+                    <td>
+                      {order.amount === null ||
+                      order.amount === undefined
+                        ? "Price Pending"
+                        : formatMoney(order.amount)}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`order-status ${String(
+                          order.status || ""
+                        ).toLowerCase()}`}
+                      >
+                        {getStatusIcon(order.status)}
+                        {order.status || "Pending"}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5" className="dashboard-no-orders">
+                    No orders available.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

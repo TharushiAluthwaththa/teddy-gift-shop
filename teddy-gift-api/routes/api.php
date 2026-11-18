@@ -15,7 +15,7 @@ use App\Http\Controllers\API\OrderController;
 use App\Http\Controllers\API\WishlistController;
 use App\Http\Controllers\API\AdminOrderController;
 use App\Http\Controllers\API\AdminSettingsController;
-
+use App\Http\Controllers\API\AdminDashboardController;
 use App\Http\Controllers\API\AdminRevenueController;
 
 use App\Http\Controllers\API\NotificationController;
@@ -77,11 +77,12 @@ Route::patch('/orders/{type}/{id}/status', [
 ]);
 
 
-
+// Admin Settings
 Route::get('/settings', [AdminSettingsController::class, 'index']);
 Route::put('/settings', [AdminSettingsController::class, 'update']);
 
-        Route::get('/revenue', [AdminRevenueController::class, 'index']);
+// Admin Revenue
+Route::get('/revenue', [AdminRevenueController::class, 'index']);
 
 // ADMIN PRODUCT ROUTES
 Route::get('/products', [ProductController::class, 'adminIndex']);
@@ -90,6 +91,8 @@ Route::get('/products/{id}', [ProductController::class, 'adminShow']);
 Route::put('/products/{id}', [ProductController::class, 'update']);
 Route::delete('/products/{id}', [ProductController::class, 'destroy']);
 
+//Admin Dasboard
+Route::get('/dashboard', [AdminDashboardController::class, 'index']);
 
 Route::get('/categories', [CategoryController::class, 'adminIndex']);
     Route::post('/categories', [CategoryController::class, 'store']);

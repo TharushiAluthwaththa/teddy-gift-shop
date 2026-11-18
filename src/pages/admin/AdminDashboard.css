@@ -368,3 +368,71 @@
     gap: 7px;
   }
 }
+
+
+/*********************/
+
+
+.dashboard-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-refresh {
+  border: none;
+  background: #7545a5;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.dashboard-refresh:hover {
+  background: #60358c;
+}
+
+.dashboard-loading {
+  padding: 50px;
+  text-align: center;
+  font-weight: 600;
+  color: #7545a5;
+}
+
+.dashboard-error {
+  padding: 25px;
+  color: #bd3333;
+}
+
+.dashboard-error button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #7545a5;
+  color: white;
+  cursor: pointer;
+}
+
+.dashboard-no-orders {
+  text-align: center;
+  padding: 25px !important;
+  color: #999;
+}
+
+.sales-bar-area {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sales-bar {
+  width: 100%;
+  transition: height 0.3s ease;
+}
+
+@media (max-width: 650px) {
+  .dashboard-heading-actions {
+    flex-wrap: wrap;
+  }
+}
