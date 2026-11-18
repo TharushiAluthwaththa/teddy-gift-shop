@@ -1,0 +1,134 @@
+
+.update-product-page {
+    min-height: 100vh;
+    padding: 35px 20px;
+    background: #fff7fa;
+}
+
+.update-product-container {
+    max-width: 650px;
+    margin: auto;
+    padding: 35px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+.update-product-container h2 {
+    color: #d63384;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.update-product-container p {
+    color: #888;
+    margin-bottom: 25px;
+}
+
+.update-form-group {
+    margin-bottom: 20px;
+}
+
+.update-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #444;
+}
+
+.update-form-group input,
+.update-form-group select,
+.update-form-group textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #e5d5dc;
+    border-radius: 9px;
+    outline: none;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.update-form-group input:focus,
+.update-form-group select:focus,
+.update-form-group textarea:focus {
+    border-color: #d63384;
+    box-shadow: 0 0 0 3px rgba(214, 51, 132, 0.12);
+}
+
+.update-form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.update-product-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.update-save-btn,
+.update-cancel-btn {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.update-save-btn {
+    background: #d63384;
+    color: white;
+}
+
+.update-save-btn:hover {
+    background: #b9256d;
+}
+
+.update-save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.update-cancel-btn {
+    background: #eeeeee;
+    color: #444;
+}
+
+.update-cancel-btn:hover {
+    background: #dddddd;
+}
+
+.update-error {
+    padding: 12px;
+    margin-bottom: 20px;
+    color: #b42318;
+    background: #feecec;
+    border-radius: 8px;
+}
+
+.update-product-message {
+    padding: 40px;
+    text-align: center;
+    color: #666;
+}
+
+.update-product-message button {
+    padding: 12px 20px;
+    background: #d63384;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .update-product-container {
+        padding: 22px 18px;
+    }
+
+    .update-product-buttons {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,483 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../../services/api";
+import "./OrderPages.css";
+
+const formatPrice = (price) => {
+  return `Rs. ${Number(price || 0).toLocaleString("en-LK", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
+
+const getProduct = (item) => item.product || {};
+
+const getName = (item) => {
+  const product = getProduct(item);
+
+  return (
+    product.name ||
+    product.product_name ||
+    product.title ||
+    "Teddy Gift"
+  );
+};
+
+const getPrice = (item) => {
+  const product = getProduct(item);
+
+  return Number(
+    product.price ??
+    product.selling_price ??
+    0
+  );
+};
+
+const getImage = (item) => {
+  const product = getProduct(item);
+
+  const image =
+    product.image ||
+    product.image_url ||
+    product.image_path ||
+    product.product_image;
+
+  if (!image) return "/images/teddy-placeholder.jpg";
+
+  if (image.startsWith("http")) return image;
+
+  if (image.startsWith("/storage/")) {
+    return `http://127.0.0.1:8000${image}`;
+  }
+
+  if (image.startsWith("storage/")) {
+    return `http://127.0.0.1:8000/${image}`;
+  }
+
+  if (image.startsWith("/")) {
+    return `http://127.0.0.1:8000${image}`;
+  }
+
+  return image;
+};
+
+function Checkout() {
+  const navigate = useNavigate();
+
+  const [cart, setCart] = useState([]);
+  const [cartLoading, setCartLoading] = useState(true);
+
+  const [form, setForm] = useState({
+    customer_name: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    postal_code: "",
+    payment_method: "Cash on Delivery",
+    notes: "",
+  });
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  // Load cart from database
+  useEffect(() => {
+    const fetchCart = async () => {
+      try {
+        const response = await api.get("/cart");
+
+        setCart(
+          Array.isArray(response.data)
+            ? response.data
+            : []
+        );
+      } catch (err) {
+        console.error("Checkout cart error:", err);
+
+        if (err.response?.status === 401) {
+          navigate("/login", {
+            state: { from: "/checkout" },
+          });
+          return;
+        }
+
+        setError(
+          err.response?.data?.message ||
+          "Unable to load your cart."
+        );
+      } finally {
+        setCartLoading(false);
+      }
+    };
+
+    fetchCart();
+  }, [navigate]);
+
+  // Calculate subtotal
+  const subtotal = cart.reduce((total, item) => {
+    return (
+      total +
+      getPrice(item) * Number(item.quantity || 1)
+    );
+  }, 0);
+
+  // Handle form inputs
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  // Place order in Laravel database
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (cart.length === 0) {
+      setError(
+        "Your cart is empty. Please add products first."
+      );
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await api.post("/orders", form);
+
+      const newOrder = response.data.order;
+
+      if (!newOrder) {
+        throw new Error("Order response was not received.");
+      }
+
+      navigate("/order-success", {
+        state: {
+          order: newOrder,
+        },
+      });
+
+    } catch (err) {
+      console.error("Order Error:", err);
+
+      if (err.response?.status === 401) {
+        navigate("/login", {
+          state: { from: "/checkout" },
+        });
+        return;
+      }
+
+      const responseData = err.response?.data;
+
+      if (responseData?.errors) {
+        const firstError = Object.values(
+          responseData.errors
+        )[0];
+
+        setError(
+          Array.isArray(firstError)
+            ? firstError[0]
+            : "Please check your delivery information."
+        );
+      } else {
+        setError(
+          responseData?.message ||
+          err.message ||
+          "Unable to place your order. Please try again."
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Loading screen
+  if (cartLoading) {
+    return (
+      <div className="order-page">
+        <div className="empty-cart">
+          <h2>Loading your order... 🧸</h2>
+        </div>
+      </div>
+    );
+  }
+
+  // Empty cart
+  if (cart.length === 0) {
+    return (
+      <div className="order-page">
+        <div className="empty-cart">
+          <h2>Your cart is empty 🧸</h2>
+
+          {error && (
+            <div className="order-error">
+              {error}
+            </div>
+          )}
+
+          <Link
+            to="/shop"
+            className="order-primary-btn"
+          >
+            Go to Shop
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="order-page">
+
+      <div className="order-container">
+
+        <div className="order-heading">
+          <span>ALMOST YOURS</span>
+
+          <h1>
+            Checkout <span>♡</span>
+          </h1>
+
+          <p>
+            Complete your details to place your TeddyLove order.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+
+          <div className="checkout-layout">
+
+            {/* Delivery Information */}
+            <section className="order-card checkout-form-card">
+
+              <h2>Delivery Information</h2>
+
+              <p className="form-description">
+                Please provide your correct contact and delivery details.
+              </p>
+
+              <div className="form-grid">
+
+                <div className="form-field">
+                  <label>Full Name *</label>
+
+                  <input
+                    type="text"
+                    name="customer_name"
+                    value={form.customer_name}
+                    onChange={handleChange}
+                    placeholder="Enter your full name"
+                    required
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Email Address *</label>
+
+                  <input
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Phone Number *</label>
+
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="07XXXXXXXX"
+                    pattern="[0-9+\-\s]{9,15}"
+                    required
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>City *</label>
+
+                  <input
+                    type="text"
+                    name="city"
+                    value={form.city}
+                    onChange={handleChange}
+                    placeholder="Enter your city"
+                    required
+                  />
+                </div>
+
+                <div className="form-field full-field">
+                  <label>Delivery Address *</label>
+
+                  <textarea
+                    name="address"
+                    value={form.address}
+                    onChange={handleChange}
+                    placeholder="House number, street, town..."
+                    rows="3"
+                    required
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Postal Code</label>
+
+                  <input
+                    type="text"
+                    name="postal_code"
+                    value={form.postal_code}
+                    onChange={handleChange}
+                    placeholder="Postal code"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Payment Method *</label>
+
+                  <select
+                    name="payment_method"
+                    value={form.payment_method}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Cash on Delivery">
+                      Cash on Delivery
+                    </option>
+
+                    <option value="Bank Transfer">
+                      Bank Transfer
+                    </option>
+                  </select>
+                </div>
+
+                <div className="form-field full-field">
+                  <label>Order Notes (Optional)</label>
+
+                  <textarea
+                    name="notes"
+                    value={form.notes}
+                    onChange={handleChange}
+                    placeholder="Any special delivery instructions..."
+                    rows="3"
+                  />
+                </div>
+
+              </div>
+
+              {error && (
+                <div className="order-error">
+                  {error}
+                </div>
+              )}
+
+            </section>
+
+            {/* Order Summary */}
+            <aside className="order-card cart-summary">
+
+              <h2>Your Order</h2>
+
+              {cart.map((item) => {
+                const name = getName(item);
+                const price = getPrice(item);
+                const quantity = Number(item.quantity || 1);
+
+                return (
+                  <div
+                    className="checkout-product"
+                    key={item.id}
+                  >
+
+                    <img
+                      src={getImage(item)}
+                      alt={name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src =
+                          "/images/teddy-placeholder.jpg";
+                      }}
+                    />
+
+                    <div>
+                      <strong>{name}</strong>
+
+                      <p>Qty: {quantity}</p>
+
+                      {item.color && (
+                        <p>Color: {item.color}</p>
+                      )}
+
+                      {item.size && (
+                        <p>Size: {item.size}</p>
+                      )}
+
+                      <span>
+                        {formatPrice(price * quantity)}
+                      </span>
+                    </div>
+
+                  </div>
+                );
+              })}
+
+              <div className="summary-line">
+                <span>Subtotal</span>
+
+                <strong>
+                  {formatPrice(subtotal)}
+                </strong>
+              </div>
+
+              <div className="summary-line">
+                <span>Delivery</span>
+
+                <strong>Confirmed later</strong>
+              </div>
+
+              <div className="summary-total">
+                <span>Total</span>
+
+                <strong>
+                  {formatPrice(subtotal)}
+                </strong>
+              </div>
+
+              <button
+                type="submit"
+                className="order-primary-btn full-btn"
+                disabled={loading}
+              >
+                {loading
+                  ? "Placing Order..."
+                  : "Place My Order ♡"}
+              </button>
+
+              <Link
+                to="/cart"
+                className="continue-link"
+              >
+                ← Back to Cart
+              </Link>
+
+            </aside>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  );
+}
+
+export default Checkout;

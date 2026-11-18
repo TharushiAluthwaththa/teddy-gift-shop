@@ -1,0 +1,123 @@
+
+/* Page background */
+.customize-page {
+  min-height: 100vh;
+  background: #fff7f9;
+  padding: 60px 20px;
+}
+
+/* Center the complete form */
+.container.py-5 {
+  max-width: 850px !important;
+  width: 100%;
+  margin: 40px auto !important;
+  padding: 45px !important;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 8px 35px rgba(180, 100, 130, 0.12);
+  border: 1px solid #f5e2e9;
+}
+
+/* Heading */
+.container.py-5 h2 {
+  text-align: center;
+  color: #a94f70;
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.container.py-5 > p {
+  text-align: center;
+  color: #8b727c;
+  margin-bottom: 35px;
+  font-size: 15px;
+}
+
+/* Section headings */
+.container.py-5 h5 {
+  color: #a94f70;
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 20px;
+}
+
+/* Horizontal lines */
+.container.py-5 hr {
+  border: none;
+  border-top: 1px solid #f0dce4;
+  margin: 30px 0;
+}
+
+/* Labels */
+.container.py-5 label {
+  display: block;
+  color: #59434d;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Inputs and textareas */
+.container.py-5 input,
+.container.py-5 select,
+.container.py-5 textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #ead5de;
+  border-radius: 10px;
+  background: #fffdfd;
+  color: #493942;
+  font-size: 14px;
+  outline: none;
+  transition: 0.25s;
+}
+
+.container.py-5 input:focus,
+.container.py-5 select:focus,
+.container.py-5 textarea:focus {
+  border-color: #c46e8d;
+  box-shadow: 0 0 0 3px rgba(196, 110, 141, 0.12);
+}
+
+.container.py-5 textarea {
+  resize: vertical;
+}
+
+/* Submit button */
+.container.py-5 button[type="submit"] {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 30px;
+  background: #c46e8d;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  transition: 0.3s;
+  margin-top: 15px;
+}
+
+.container.py-5 button[type="submit"]:hover {
+  background: #a94f70;
+  transform: translateY(-2px);
+}
+
+/* Success and error messages */
+.container.py-5 .alert {
+  border-radius: 10px;
+  white-space: pre-line;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+  .container.py-5 {
+    padding: 25px 18px !important;
+    margin: 20px auto !important;
+  }
+
+  .container.py-5 h2 {
+    font-size: 27px;
+  }
+}

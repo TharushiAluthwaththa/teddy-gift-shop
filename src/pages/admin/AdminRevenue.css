@@ -1,0 +1,291 @@
+
+.revenue-page {
+  padding: 25px;
+  background: #f8f7fb;
+  min-height: 100vh;
+  color: #292536;
+}
+
+.revenue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.revenue-header h1 {
+  margin: 0 0 7px;
+  font-size: 27px;
+  color: #30253d;
+}
+
+.revenue-header p,
+.revenue-section-header p {
+  margin: 0;
+  color: #898394;
+  font-size: 14px;
+}
+
+.revenue-refresh-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  background: #7545a5;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.revenue-refresh-btn:hover {
+  background: #60358c;
+}
+
+.revenue-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.revenue-card {
+  background: white;
+  border-radius: 13px;
+  padding: 22px;
+  box-shadow: 0 3px 15px rgba(40, 25, 60, 0.05);
+  border: 1px solid #eeeaf3;
+}
+
+.revenue-card-icon {
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+.revenue-card p {
+  color: #827b8c;
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.revenue-card h2 {
+  font-size: 23px;
+  margin: 0 0 9px;
+  color: #30253d;
+  overflow-wrap: anywhere;
+}
+
+.revenue-card span {
+  color: #9992a2;
+  font-size: 12px;
+}
+
+.revenue-section {
+  background: white;
+  border: 1px solid #eeeaf3;
+  border-radius: 13px;
+  padding: 23px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 15px rgba(40, 25, 60, 0.04);
+}
+
+.revenue-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.revenue-section-header h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+  color: #30253d;
+}
+
+.revenue-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  min-height: 260px;
+  padding-top: 10px;
+}
+
+.revenue-chart-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.revenue-chart-value {
+  font-size: 11px;
+  color: #766b82;
+  margin-bottom: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.revenue-chart-bar-area {
+  width: 100%;
+  height: 175px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #faf8fc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.revenue-chart-bar {
+  width: 55%;
+  min-height: 0;
+  background: linear-gradient(180deg, #b58ad8, #7545a5);
+  border-radius: 7px 7px 0 0;
+  transition: height 0.3s ease;
+}
+
+.revenue-chart-month {
+  font-size: 12px;
+  color: #71687d;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.revenue-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.revenue-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+.revenue-table th,
+.revenue-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f0edf3;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.revenue-table th {
+  color: #827b8c;
+  background: #faf9fc;
+  font-weight: 600;
+}
+
+.revenue-table td {
+  color: #51495d;
+}
+
+.revenue-table td strong {
+  color: #7545a5;
+}
+
+.revenue-amount {
+  font-weight: 700;
+  color: #60358c !important;
+}
+
+.revenue-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f0edf5;
+  color: #685b78;
+}
+
+.revenue-status.delivered {
+  background: #e5f6ec;
+  color: #21834b;
+}
+
+.revenue-status.pending {
+  background: #fff3d9;
+  color: #a56a00;
+}
+
+.revenue-status.cancelled {
+  background: #fde8e8;
+  color: #c03939;
+}
+
+.revenue-status.processing,
+.revenue-status.confirmed,
+.revenue-status.ready,
+.revenue-status.shipped {
+  background: #e9efff;
+  color: #4263a8;
+}
+
+.revenue-empty {
+  text-align: center !important;
+  padding: 30px !important;
+  color: #9992a2 !important;
+}
+
+.revenue-loading {
+  padding: 50px;
+  text-align: center;
+  color: #7545a5;
+  font-weight: 600;
+}
+
+.revenue-error {
+  background: #fff0f0;
+  color: #bd3333;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.revenue-error button {
+  display: block;
+  margin-top: 12px;
+  padding: 9px 16px;
+  background: #7545a5;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .revenue-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .revenue-page {
+    padding: 15px;
+  }
+
+  .revenue-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .revenue-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .revenue-chart {
+    gap: 8px;
+  }
+
+  .revenue-chart-value {
+    font-size: 9px;
+  }
+
+  .revenue-chart-month {
+    font-size: 10px;
+  }
+
+  .revenue-section {
+    padding: 15px;
+  }
+}
