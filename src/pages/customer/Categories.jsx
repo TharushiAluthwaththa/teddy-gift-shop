@@ -19,7 +19,7 @@ function Categories() {
 
   // Category image URL
   const getImageUrl = (image) => {
-    if (!image) return "/images/teddy-bear.jpg";
+    if (!image) return "/images/GraduationTeddy.jpg";
 
     if (image.startsWith("http")) {
       return image;

@@ -6,7 +6,7 @@ use App\Http\Controllers\API\CustomizationRequestController;
 use App\Http\Controllers\API\CategoryController;
 use App\Http\Controllers\API\ProductController;
 use App\Http\Controllers\API\CustomizeTeddyController;
-use App\Http\Controllers\API\GraduationCustomizeController;
+
 
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\AdminCustomerController;
@@ -141,11 +141,6 @@ Route::delete('/customize-teddies/{id}', [CustomizeTeddyController::class, 'dest
 
 
 
-// Graduation Customization Routes
-Route::get('/graduation-customizes', [GraduationCustomizeController::class, 'index']);
-Route::post('/graduation-customizes', [GraduationCustomizeController::class, 'store']);
-Route::get('/graduation-customizes/{id}', [GraduationCustomizeController::class, 'show']);
-Route::put('/graduation-customizes/{id}', [GraduationCustomizeController::class, 'update']);
-Route::delete('/graduation-customizes/{id}', [GraduationCustomizeController::class, 'destroy']);
+
 
 

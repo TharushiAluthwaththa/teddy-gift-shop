@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import api from "../../services/api";
 import "./CustomizeTeddy.css";
 
-const WHATSAPP_NUMBER = "94712674594";
+const WHATSAPP_NUMBER = "94704530906";
 
 // Laravel storage image URL
 const getImageUrl = (image) => {

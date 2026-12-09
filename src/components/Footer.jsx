@@ -17,7 +17,7 @@ function Footer() {
           <h3>Quick Links</h3>
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
-          <Link to="/customize">Customize Teddy</Link>
+          <Link to="/categories">Categories</Link>
           <Link to="/about">About Us</Link>
         </div>
 
@@ -31,9 +31,9 @@ function Footer() {
 
         <div>
           <h3>Contact</h3>
-          <p>📧 support@teddylove.lk</p>
+          <p>📧 teddylove@gmail.com</p>
           <p>📍 Sri Lanka</p>
-          <p>📱 +94 XX XXX XXXX</p>
+          <p>📱 +94 70 453 0906</p>
         </div>
 
       </div>

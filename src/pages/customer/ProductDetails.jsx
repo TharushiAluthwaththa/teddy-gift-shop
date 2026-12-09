@@ -118,7 +118,10 @@ function ProductDetails() {
 
     // Add to Cart
     const handleAddToCart = async () => {
-        if (!localStorage.getItem("token")) {
+
+        //if (!localStorage.getItem("token"))
+          if (!localStorage.getItem("auth_token"))   
+            {
             alert("Please login first.");
             navigate("/login");
             return;
@@ -158,7 +161,10 @@ function ProductDetails() {
     // Add to Wishlist
     
 const handleAddToWishlist = async () => {
-    if (!localStorage.getItem("token")) {
+
+    //if (!localStorage.getItem("token")) 
+        if (!localStorage.getItem("auth_token")) 
+        {
         alert("Please login first.");
         navigate("/login");
         return;

@@ -20,7 +20,7 @@ import OrderDetails from "./pages/customer/OrderDetails";
 
 import Profile from "./pages/customer/Profile";
 import Teddy from "./pages/customer/Teddy";
-import GraduationTeddy from "./pages/customer/GraduationTeddy";
+
 import GiftItems from "./pages/customer/GiftItems";
 import About from "./pages/customer/About";
 import Contact from "./pages/customer/Contact";
@@ -30,7 +30,7 @@ import Wishlist from "./pages/customer/Wishlist";
 
 
 import CustomizeTeddy from "./pages/customer/CustomizeTeddy";
-import GraduationCustomize from "./pages/customer/GraduationCustomize";
+
 
 // Customer Authentication
 import Login from "./pages/auth/Login";
@@ -67,12 +67,12 @@ function App() {
           <Route path="/product/:id" element={<ProductDetails />} />
 
           <Route path="/customize-teddy" element={<CustomizeTeddy />} />
-          <Route path="/graduation-customize" element={<GraduationCustomize />} />
+         
 
           <Route path="/customization-chat" element={<CustomizationChat />} />
 
           <Route path="/teddy" element={<Teddy />} />
-          <Route path="/graduation-teddy" element={<GraduationTeddy />} />
+         
           <Route path="/gift-items" element={<GiftItems />} />
 
           <Route path="/cart" element={<Cart />} />

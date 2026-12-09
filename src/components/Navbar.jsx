@@ -9,7 +9,6 @@ function Navbar() {
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
-  // Notification states
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -25,26 +24,24 @@ function Navbar() {
 
   const isCustomer = isAuthenticated && user?.role === "customer";
 
-  // Close navigation menus
   const closeMenu = () => {
     setMenuOpen(false);
     setCategoriesOpen(false);
     setCustomizeOpen(false);
+    setNotificationsOpen(false);
   };
 
-  // Categories dropdown
   const toggleCategories = () => {
     setCategoriesOpen((previous) => !previous);
     setCustomizeOpen(false);
   };
 
-  // Customize dropdown
   const toggleCustomize = () => {
     setCustomizeOpen((previous) => !previous);
     setCategoriesOpen(false);
   };
 
-  // Fetch notifications from Laravel
+  // Fetch notifications
   const fetchNotifications = useCallback(async () => {
     if (!isCustomer) return;
 
@@ -64,7 +61,7 @@ function Navbar() {
     }
   }, [isCustomer]);
 
-  // Initial notification loading and automatic refresh
+  // Automatic notification refresh
   useEffect(() => {
     if (!isCustomer) {
       setNotifications([]);
@@ -82,7 +79,7 @@ function Navbar() {
     return () => clearInterval(interval);
   }, [isCustomer, fetchNotifications]);
 
-  // Toggle notification dropdown
+  // Toggle notifications
   const toggleNotifications = async () => {
     const nextState = !notificationsOpen;
 
@@ -99,7 +96,7 @@ function Navbar() {
     }
   };
 
-  // Mark one notification as read and open order
+  // Open notification
   const handleNotificationClick = async (notification) => {
     try {
       if (!notification.read_at) {
@@ -121,13 +118,11 @@ function Navbar() {
         );
       }
 
-      setNotificationsOpen(false);
       closeMenu();
 
       const orderId = notification.data?.order_id;
 
       if (orderId) {
-        // Correct route from MyOrders.jsx
         navigate(`/order/${orderId}`);
       } else {
         navigate("/my-orders");
@@ -157,7 +152,6 @@ function Navbar() {
       setUnreadCount(0);
     } catch (error) {
       console.error("Unable to mark all as read:", error);
-
       alert("Unable to mark notifications as read.");
     }
   };
@@ -166,9 +160,7 @@ function Navbar() {
   const handleLogout = async () => {
     try {
       await logout();
-
       closeMenu();
-      setNotificationsOpen(false);
       setNotifications([]);
       setUnreadCount(0);
     } catch (error) {
@@ -176,35 +168,121 @@ function Navbar() {
     }
   };
 
+  // Notification content (shared by desktop and mobile)
+  const notificationContent = (
+    <>
+      <div className="notification-header">
+        <div>
+          <h3>Notifications</h3>
+          <span>{unreadCount} unread</span>
+        </div>
+
+        {unreadCount > 0 && (
+          <button
+            className="mark-all-btn"
+            onClick={markAllAsRead}
+          >
+            Mark all as read
+          </button>
+        )}
+      </div>
+
+      <div className="notification-list">
+        {notificationLoading ? (
+          <p className="notification-empty">
+            Loading notifications...
+          </p>
+        ) : notificationError ? (
+          <div className="notification-empty">
+            <p>{notificationError}</p>
+
+            <button
+              className="mark-all-btn"
+              onClick={fetchNotifications}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : notifications.length === 0 ? (
+          <div className="notification-empty">
+            <span>🔔</span>
+            <p>No notifications yet</p>
+          </div>
+        ) : (
+          notifications.map((notification) => (
+            <button
+              key={notification.id}
+              className={`notification-item ${
+                !notification.read_at ? "unread" : ""
+              }`}
+              onClick={() => handleNotificationClick(notification)}
+            >
+              <span className="notification-icon">📦</span>
+
+              <span className="notification-content">
+                <strong>
+                  {notification.data?.title || "Order Notification"}
+                </strong>
+
+                <span>
+                  {notification.data?.message ||
+                    "Your order has been updated."}
+                </span>
+
+                <small>
+                  {notification.created_at
+                    ? new Date(notification.created_at).toLocaleString("en-LK")
+                    : ""}
+                </small>
+              </span>
+
+              {!notification.read_at && (
+                <span className="unread-dot"></span>
+              )}
+            </button>
+          ))
+        )}
+      </div>
+
+      <Link
+        to="/my-orders"
+        className="notification-footer"
+        onClick={closeMenu}
+      >
+        View My Orders
+      </Link>
+    </>
+  );
+
   return (
     <header className="navbar">
       <div className="nav-container">
 
-        {/* Logo */}
+        {/* Logo 
         <Link to="/" className="logo" onClick={closeMenu}>
-          🧸 Teddy<span>Love</span>
+           <span>Luvina</span>
         </Link>
+    */}
 
-        {/* Mobile Menu Button */}
-        <button
-          className="menu-toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          ☰
-        </button>
 
-        {/* Navigation */}
-        <nav className={menuOpen ? "nav-links active" : "nav-links"}>
+    {/* Logo */}
+   <Link to="/" className="logo" onClick={closeMenu}>
+   
+     <img
+        src="/images/luvina.jpeg"
+        alt="Luvina "
+         className="logo-image"
 
-          <NavLink to="/" onClick={closeMenu}>
-            Home
-          </NavLink>
+       />
+         <span>Luvina</span>
+     </Link>
 
-          <NavLink to="/shop" onClick={closeMenu}>
-            Shop
-          </NavLink>
+        {/* Desktop Navigation */}
+        <nav className="nav-links desktop-nav">
 
-          {/* Categories Dropdown */}
+          <NavLink to="/" onClick={closeMenu}>Home</NavLink>
+          <NavLink to="/shop" onClick={closeMenu}>Shop</NavLink>
+
           <div className="nav-dropdown">
             <button
               className="dropdown-trigger"
@@ -213,19 +291,9 @@ function Navbar() {
               Categories <span></span>
             </button>
 
-            <div
-              className={
-                categoriesOpen
-                  ? "dropdown-menu show"
-                  : "dropdown-menu"
-              }
-            >
+            <div className={categoriesOpen ? "dropdown-menu show" : "dropdown-menu"}>
               <NavLink to="/teddy" onClick={closeMenu}>
                 🧸 Teddy Bears
-              </NavLink>
-
-              <NavLink to="/graduation-teddy" onClick={closeMenu}>
-                🎓 Graduation Teddy
               </NavLink>
 
               <NavLink to="/gift-items" onClick={closeMenu}>
@@ -234,7 +302,6 @@ function Navbar() {
             </div>
           </div>
 
-          {/* Customize Dropdown */}
           <div className="nav-dropdown">
             <button
               className="dropdown-trigger"
@@ -243,44 +310,26 @@ function Navbar() {
               Customize <span></span>
             </button>
 
-            <div
-              className={
-                customizeOpen
-                  ? "dropdown-menu show"
-                  : "dropdown-menu"
-              }
-            >
+            <div className={customizeOpen ? "dropdown-menu show" : "dropdown-menu"}>
               <NavLink to="/customize-teddy" onClick={closeMenu}>
                 🧸 Teddy & Gift Customization
-              </NavLink>
-
-              <NavLink to="/graduation-customize" onClick={closeMenu}>
-                🎓 Graduation Teddy Customization
               </NavLink>
             </div>
           </div>
 
-          <NavLink to="/about" onClick={closeMenu}>
-            About
-          </NavLink>
+          <NavLink to="/about" onClick={closeMenu}>About</NavLink>
+          <NavLink to="/contact" onClick={closeMenu}>Contact</NavLink>
 
-          <NavLink to="/contact" onClick={closeMenu}>
-            Contact
-          </NavLink>
-
-          <Link to="/wishlist" className="wishlist-link">
-           ♡
+          <Link to="/wishlist" className="wishlist-link" onClick={closeMenu}>
+            ♡
           </Link>
-
         </nav>
 
-        {/* Right Side Actions */}
-        <div className="nav-actions">
+        {/* Desktop Actions */}
+        <div className="nav-actions desktop-actions">
 
-          {/* Customer Notification Bell */}
           {isCustomer && (
             <div className="notification-wrapper">
-
               <button
                 className="notification-bell"
                 onClick={toggleNotifications}
@@ -288,7 +337,6 @@ function Navbar() {
                 aria-label="Notifications"
               >
                 🔔
-
                 {unreadCount > 0 && (
                   <span className="notification-badge">
                     {unreadCount > 99 ? "99+" : unreadCount}
@@ -296,130 +344,27 @@ function Navbar() {
                 )}
               </button>
 
-              {/* Notification Dropdown */}
               {notificationsOpen && (
                 <div className="notification-dropdown">
-
-                  <div className="notification-header">
-                    <div>
-                      <h3>Notifications</h3>
-
-                      <span>
-                        {unreadCount} unread
-                      </span>
-                    </div>
-
-                    {unreadCount > 0 && (
-                      <button
-                        className="mark-all-btn"
-                        onClick={markAllAsRead}
-                      >
-                        Mark all as read
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="notification-list">
-
-                    {notificationLoading ? (
-                      <p className="notification-empty">
-                        Loading notifications...
-                      </p>
-                    ) : notificationError ? (
-                      <div className="notification-empty">
-                        <p>{notificationError}</p>
-
-                        <button
-                          className="mark-all-btn"
-                          onClick={fetchNotifications}
-                        >
-                          Try Again
-                        </button>
-                      </div>
-                    ) : notifications.length === 0 ? (
-                      <div className="notification-empty">
-                        <span>🔔</span>
-                        <p>No notifications yet</p>
-                      </div>
-                    ) : (
-                      notifications.map((notification) => (
-                        <button
-                          key={notification.id}
-                          className={`notification-item ${
-                            !notification.read_at ? "unread" : ""
-                          }`}
-                          onClick={() =>
-                            handleNotificationClick(notification)
-                          }
-                        >
-                          <span className="notification-icon">
-                            📦
-                          </span>
-
-                          <span className="notification-content">
-
-                            <strong>
-                              {notification.data?.title ||
-                                "Order Notification"}
-                            </strong>
-
-                            <span>
-                              {notification.data?.message ||
-                                "Your order has been updated."}
-                            </span>
-
-                            <small>
-                              {notification.created_at
-                                ? new Date(
-                                    notification.created_at
-                                  ).toLocaleString("en-LK")
-                                : ""}
-                            </small>
-
-                          </span>
-
-                          {!notification.read_at && (
-                            <span className="unread-dot"></span>
-                          )}
-                        </button>
-                      ))
-                    )}
-
-                  </div>
-
-                  <Link
-                    to="/my-orders"
-                    className="notification-footer"
-                    onClick={() => {
-                      setNotificationsOpen(false);
-                      closeMenu();
-                    }}
-                  >
-                    View My Orders
-                  </Link>
-
+                  {notificationContent}
                 </div>
               )}
-
             </div>
           )}
 
-          {/* Shopping Cart */}
-          <Link to="/cart" title="Shopping Cart">
+          <Link to="/cart" title="Shopping Cart" onClick={closeMenu}>
             🛒
           </Link>
 
-          {/* User Login / Profile */}
           {isAuthenticated ? (
             <div className="nav-user">
-
               <Link
                 to="/profile"
                 className="user-avatar"
                 title={user?.name || "My Profile"}
                 onClick={closeMenu}
               >
-                {firstLetter}
+                {firstLetter || "U"}
               </Link>
 
               <button
@@ -428,21 +373,145 @@ function Navbar() {
               >
                 Logout
               </button>
-
             </div>
           ) : (
-            <Link
-              to="/login"
-              className="login-btn"
-              onClick={closeMenu}
-            >
+            <Link to="/login" className="login-btn" onClick={closeMenu}>
               Login
             </Link>
           )}
-
         </div>
 
+        {/* Mobile Actions: Avatar + Menu */}
+        <div className="mobile-actions">
+
+          {isAuthenticated ? (
+            <Link
+              to="/profile"
+              className="user-avatar"
+              title={user?.name || "My Profile"}
+              onClick={closeMenu}
+            >
+              {firstLetter || "U"}
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="user-avatar"
+              title="Login"
+              onClick={closeMenu}
+            >
+              👤
+            </Link>
+          )}
+
+          <button
+            className="menu-toggle"
+            onClick={() => setMenuOpen((previous) => !previous)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+          >
+            ☰
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Overlay */}
+      <div
+        className={menuOpen ? "sidebar-overlay show" : "sidebar-overlay"}
+        onClick={closeMenu}
+      ></div>
+
+      {/* Right Sidebar */}
+      <aside className={menuOpen ? "mobile-sidebar open" : "mobile-sidebar"}>
+
+        <div className="sidebar-header">
+          <h3>🧸 Teddy<span>Love</span></h3>
+
+          <button
+            className="sidebar-close"
+            onClick={closeMenu}
+            aria-label="Close menu"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="sidebar-user">
+          {isAuthenticated ? (
+            <>
+              <div className="user-avatar">
+                {firstLetter || "U"}
+              </div>
+              <div>
+                <strong>{user?.name || "My Account"}</strong>
+                <small>Welcome back!</small>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="user-avatar">👤</div>
+              <div>
+                <strong>Welcome to TeddyLove</strong>
+                <small>Please login to your account</small>
+              </div>
+            </>
+          )}
+        </div>
+
+        <nav className="sidebar-nav">
+
+          <NavLink to="/" onClick={closeMenu}>⌂ Home</NavLink>
+          <NavLink to="/shop" onClick={closeMenu}>🛍 Shop All</NavLink>
+          <NavLink to="/teddy" onClick={closeMenu}>🧸 Teddy Bears</NavLink>
+          <NavLink to="/gift-items" onClick={closeMenu}>🎁 Gift Items</NavLink>
+          <NavLink to="/customize-teddy" onClick={closeMenu}>✨ Customize</NavLink>
+          <NavLink to="/about" onClick={closeMenu}>♡ About</NavLink>
+          <NavLink to="/contact" onClick={closeMenu}>✉ Contact</NavLink>
+          <NavLink to="/wishlist" onClick={closeMenu}>♡ My Wishlist</NavLink>
+
+          <div className="sidebar-divider"></div>
+
+          {isCustomer && (
+            <>
+              <button
+                className="sidebar-link"
+                onClick={toggleNotifications}
+              >
+                🔔 Notifications
+                {unreadCount > 0 && (
+                  <span className="notification-badge">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="sidebar-notifications">
+                  {notificationContent}
+                </div>
+              )}
+            </>
+          )}
+
+          <NavLink to="/cart" onClick={closeMenu}>🛒 My Cart</NavLink>
+
+          {isAuthenticated ? (
+            <>
+              <NavLink to="/profile" onClick={closeMenu}>👤 My Profile</NavLink>
+              <NavLink to="/my-orders" onClick={closeMenu}>📦 My Orders</NavLink>
+
+              <button
+                className="sidebar-link logout-sidebar"
+                onClick={handleLogout}
+              >
+                ↪ Logout
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login" onClick={closeMenu}>👤 Login / Register</NavLink>
+          )}
+        </nav>
+      </aside>
     </header>
   );
 }

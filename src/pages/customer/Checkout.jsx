@@ -33,6 +33,8 @@ const getPrice = (item) => {
   );
 };
 
+
+/*
 const getImage = (item) => {
   const product = getProduct(item);
 
@@ -60,6 +62,42 @@ const getImage = (item) => {
 
   return image;
 };
+*/
+
+
+
+
+const getImage = (item) => {
+  const product = getProduct(item);
+
+  const image =
+    product.image ||
+    product.image_url ||
+    product.image_path ||
+    product.product_image;
+
+  if (!image) return "/images/teddy-placeholder.jpg";
+
+  if (image.startsWith("http")) return image;
+
+  if (image.startsWith("/storage/")) {
+    return image;
+  }
+
+  if (image.startsWith("storage/")) {
+    return `/${image}`;
+  }
+
+  if (image.startsWith("/")) {
+    return image;
+  }
+
+  return `/storage/${image}`;
+};
+
+
+
+
 
 function Checkout() {
   const navigate = useNavigate();

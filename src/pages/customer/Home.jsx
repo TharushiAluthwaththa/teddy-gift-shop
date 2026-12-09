@@ -10,35 +10,67 @@ function Home() {
   const [error, setError] = useState("");
 
   // Get featured products from Laravel API
-  useEffect(() => {
-    const fetchFeaturedProducts = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  // Get products from Laravel API
+useEffect(() => {
 
-        const response = await api.get("/products", {
-          params: {
-            featured: 1,
-          },
-        });
+  const fetchFeaturedProducts = async () => {
 
-        // Laravel pagination response
-        const productList =
-          response.data?.data?.data ??
-          response.data?.data ??
-          [];
+    try {
 
-        setProducts(productList.slice(0, 4));
-      } catch (err) {
-        console.error("Featured Products Error:", err);
-        setError("Unable to load products. Please try again later.");
-      } finally {
-        setLoading(false);
+      setLoading(true);
+      setError("");
+
+      // Get all products from Laravel API
+      const response = await api.get("/products");
+
+      console.log("FULL API RESPONSE:", response.data);
+
+      // Extract products from Laravel response
+      let productList = [];
+
+      if (Array.isArray(response.data)) {
+
+        productList = response.data;
+
+      } else if (Array.isArray(response.data?.data)) {
+
+        productList = response.data.data;
+
+      } else if (Array.isArray(response.data?.data?.data)) {
+
+        productList = response.data.data.data;
+
+      } else if (Array.isArray(response.data?.products)) {
+
+        productList = response.data.products;
+
       }
-    };
 
-    fetchFeaturedProducts();
-  }, []);
+      console.log("PRODUCT LIST:", productList);
+
+      // Display first 4 products
+      setProducts(productList.slice(0, 4));
+
+    } catch (err) {
+
+      console.error("Featured Products Error:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to load products. Please try again later."
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
+  fetchFeaturedProducts();
+
+}, []);
 
   return (
     <div className="home-page">
@@ -67,9 +99,7 @@ function Home() {
               Shop Now →
             </Link>
 
-            <Link to="/customize" className="secondary-btn">
-              Customize Your Teddy
-            </Link>
+            
           </div>
 
           <div className="hero-features">
@@ -82,7 +112,7 @@ function Home() {
 
         <div className="hero-image">
           <img
-            src="/images/our-story.jpg"
+            src="/images/Gemini_Generated_Image_3v562p3v562p3v56.jpg"
             alt="Cute Teddy Bear"
           />
           <div className="hero-floating">
@@ -117,9 +147,9 @@ function Home() {
             to="/categories?category=Graduation%20Teddy"
             className="category-card"
           >
-            <img src="/images/GraduationTeddy.jpg" alt="Graduation Teddy" />
+            <img src="/images/flowers.jpeg" alt="Graduation Teddy" />
             <div>
-              <h3>Graduation Teddy</h3>
+              <h3>Flowers</h3>
               <span>Celebrate Success →</span>
             </div>
           </Link>
@@ -207,10 +237,7 @@ function Home() {
           </Link>
         </div>
 
-        <img
-          src="/images/graduation-bear.jpg"
-          alt="Personalized Teddy"
-        />
+        <img src="/images/magicbicycle.jpg" alt="Gift Items" />
       </section>
 
       {/* WHY CHOOSE US */}
