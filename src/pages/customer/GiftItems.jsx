@@ -13,6 +13,19 @@ function GiftItems() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // AVAILABLE COLORS
+  const availableColors = [
+    { name: "Red", code: "#E74C3C" },
+    { name: "Pink", code: "#F4A6C1" },
+    { name: "White", code: "#FFFFFF" },
+    { name: "Yellow", code: "#F1C40F" },
+    { name: "Purple", code: "#9B59B6" },
+    { name: "Blue", code: "#5B9BD5" },
+    { name: "Orange", code: "#E67E22" },
+    { name: "Cream", code: "#F5E6C8" },
+    { name: "Green", code: "#2ECC71" },
+  ];
+
   // FETCH GIFT ITEMS FROM DATABASE
   useEffect(() => {
     const fetchProducts = async () => {
@@ -59,6 +72,7 @@ function GiftItems() {
     fetchProducts();
   }, []);
 
+  // TOGGLE FILTER
   const toggleFilter = (value, selected, setSelected) => {
     if (selected.includes(value)) {
       setSelected(selected.filter((item) => item !== value));
@@ -67,32 +81,62 @@ function GiftItems() {
     }
   };
 
+  // GET PRODUCT COLORS SAFELY
+  const getProductColors = (colors) => {
+    if (Array.isArray(colors)) {
+      return colors;
+    }
+
+    if (typeof colors === "string") {
+      try {
+        const parsedColors = JSON.parse(colors);
+        return Array.isArray(parsedColors) ? parsedColors : [];
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  };
+
   // FILTER PRODUCTS
   const filteredProducts = products.filter((product) => {
+    // DESIGN FILTER
     const designMatch =
       selectedDesigns.length === 0 ||
       selectedDesigns.some((design) =>
         product.name?.toLowerCase().includes(design.toLowerCase())
       );
 
+    // SIZE FILTER
+    const productSizes = Array.isArray(product.sizes)
+      ? product.sizes
+      : [];
+
     const sizeMatch =
       selectedSizes.length === 0 ||
       selectedSizes.some((size) =>
-        product.sizes?.some(
+        productSizes.some(
           (productSize) =>
-            productSize.toLowerCase() === size.toLowerCase()
+            String(productSize).trim().toLowerCase() ===
+            size.toLowerCase()
         )
       );
+
+    // COLOR FILTER
+    const productColors = getProductColors(product.colors);
 
     const colorMatch =
       selectedColors.length === 0 ||
       selectedColors.some((color) =>
-        product.colors?.some(
+        productColors.some(
           (productColor) =>
-            productColor.toLowerCase() === color.toLowerCase()
+            String(productColor).trim().toLowerCase() ===
+            color.toLowerCase()
         )
       );
 
+    // PRICE FILTER
     const price = Number(product.price || 0);
 
     let priceMatch = true;
@@ -108,6 +152,7 @@ function GiftItems() {
     return designMatch && sizeMatch && colorMatch && priceMatch;
   });
 
+  // CLEAR ALL FILTERS
   const clearFilters = () => {
     setSelectedDesigns([]);
     setSelectedSizes([]);
@@ -119,12 +164,15 @@ function GiftItems() {
     <div className="teddy-page">
       <div className="teddy-shop-layout">
 
+        {/* FILTER SIDEBAR */}
         <aside className="teddy-sidebar">
+
           <div className="filter-heading">
             <h2>Filters</h2>
             <button onClick={clearFilters}>Clear All</button>
           </div>
 
+          {/* DESIGN FILTER */}
           <div className="filter-section">
             <h3>Design</h3>
 
@@ -134,7 +182,11 @@ function GiftItems() {
                   type="checkbox"
                   checked={selectedDesigns.includes(design)}
                   onChange={() =>
-                    toggleFilter(design, selectedDesigns, setSelectedDesigns)
+                    toggleFilter(
+                      design,
+                      selectedDesigns,
+                      setSelectedDesigns
+                    )
                   }
                 />
                 <span>{design}</span>
@@ -142,6 +194,7 @@ function GiftItems() {
             ))}
           </div>
 
+          {/* SIZE FILTER */}
           <div className="filter-section">
             <h3>Size</h3>
 
@@ -151,7 +204,11 @@ function GiftItems() {
                   type="checkbox"
                   checked={selectedSizes.includes(size)}
                   onChange={() =>
-                    toggleFilter(size, selectedSizes, setSelectedSizes)
+                    toggleFilter(
+                      size,
+                      selectedSizes,
+                      setSelectedSizes
+                    )
                   }
                 />
                 <span>{size}</span>
@@ -159,36 +216,41 @@ function GiftItems() {
             ))}
           </div>
 
+          {/* COLOR FILTER */}
           <div className="filter-section">
             <h3>Color</h3>
 
-            {[
-              { name: "Brown", code: "#8B5E3C" },
-              { name: "Pink", code: "#F4A6C1" },
-              { name: "White", code: "#FFFFFF" },
-              { name: "Cream", code: "#F5E6C8" },
-              { name: "Black", code: "#222222" },
-              { name: "Blue", code: "#5B9BD5" },
-              { name: "Purple", code: "#9B59B6" },
-              { name: "Yellow", code: "#F1C40F" },
-            ].map((color) => (
+            {availableColors.map((color) => (
               <label className="filter-option" key={color.name}>
                 <input
                   type="checkbox"
                   checked={selectedColors.includes(color.name)}
                   onChange={() =>
-                    toggleFilter(color.name, selectedColors, setSelectedColors)
+                    toggleFilter(
+                      color.name,
+                      selectedColors,
+                      setSelectedColors
+                    )
                   }
                 />
+
                 <span
                   className="color-circle"
-                  style={{ backgroundColor: color.code }}
+                  style={{
+                    backgroundColor: color.code,
+                    border:
+                      color.name === "White"
+                        ? "1px solid #ccc"
+                        : "none",
+                  }}
                 />
+
                 <span>{color.name}</span>
               </label>
             ))}
           </div>
 
+          {/* PRICE FILTER */}
           <div className="filter-section">
             <h3>Price Level</h3>
 
@@ -209,14 +271,20 @@ function GiftItems() {
               </label>
             ))}
           </div>
+
         </aside>
 
+        {/* PRODUCTS AREA */}
         <main className="teddy-products-area">
+
           <div className="teddy-results-heading">
             <div>
               <h2>🎁 Gift Items</h2>
+
               <p>
-                {loading ? "Loading..." : `${filteredProducts.length} products found`}
+                {loading
+                  ? "Loading..."
+                  : `${filteredProducts.length} products found`}
               </p>
             </div>
           </div>
@@ -233,7 +301,10 @@ function GiftItems() {
             <>
               <div className="teddy-products">
                 {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                  />
                 ))}
               </div>
 
@@ -241,11 +312,14 @@ function GiftItems() {
                 <div className="empty-message">
                   <h3>No Gift Items Found 🎁</h3>
                   <p>Try changing your filters.</p>
-                  <button onClick={clearFilters}>Clear Filters</button>
+                  <button onClick={clearFilters}>
+                    Clear Filters
+                  </button>
                 </div>
               )}
             </>
           )}
+
         </main>
       </div>
     </div>

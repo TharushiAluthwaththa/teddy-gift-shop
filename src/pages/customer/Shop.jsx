@@ -287,6 +287,7 @@ import { useSearchParams } from "react-router-dom";
 
 import api from "../../services/api";
 import ProductCard from "../../components/ProductCard";
+import SEO from "../../components/SEO";
 
 function Shop() {
   const [searchParams] = useSearchParams();
@@ -303,9 +304,7 @@ function Shop() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // --------------------------------
   // FETCH CATEGORIES
-  // --------------------------------
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -324,18 +323,14 @@ function Shop() {
     fetchCategories();
   }, []);
 
-  // --------------------------------
   // UPDATE CATEGORY FROM URL
-  // --------------------------------
   useEffect(() => {
     const urlCategory = searchParams.get("category");
 
     setCategory(urlCategory || "All");
   }, [searchParams]);
 
-  // --------------------------------
   // FETCH PRODUCTS
-  // --------------------------------
   useEffect(() => {
     let isMounted = true;
 
@@ -350,7 +345,6 @@ function Shop() {
           params.search = search.trim();
         }
 
-        // CATEGORY FILTER
         if (category !== "All") {
           const selectedCategory = categories.find(
             (item) =>
@@ -364,7 +358,6 @@ function Shop() {
             : category;
         }
 
-        // SORT FILTER
         if (sort === "low") {
           params.sort = "price_low";
         } else if (sort === "high") {
@@ -377,7 +370,6 @@ function Shop() {
         let currentPage = 1;
         let lastPage = 1;
 
-        // GET ALL PAGINATED PRODUCTS
         do {
           const response = await api.get("/products", {
             params: {
@@ -404,7 +396,6 @@ function Shop() {
 
         } while (currentPage <= lastPage);
 
-        // SORT BY NAME
         if (sort === "name") {
           allProducts.sort((a, b) =>
             (a.name || "").localeCompare(b.name || "")
@@ -442,16 +433,12 @@ function Shop() {
 
   }, [search, category, categories, sort]);
 
-  // --------------------------------
   // CATEGORY BUTTON
-  // --------------------------------
   const handleCategoryChange = (slug) => {
     setCategory(slug);
   };
 
-  // --------------------------------
   // CLEAR FILTERS
-  // --------------------------------
   const clearFilters = () => {
     setSearch("");
     setCategory("All");
@@ -461,11 +448,20 @@ function Shop() {
   return (
     <div className="shop-page">
 
+      {/* SEO */}
+      <SEO
+        title="Shop Handmade Products, Flowers & Gifts in Sri Lanka"
+        description="Shop beautiful handmade flowers, teddy bears, decorative lamps and unique gifts at LUVINA. Discover special handmade products with islandwide delivery across Sri Lanka."
+      />
+
       {/* PAGE BANNER */}
       <section className="page-banner">
         <span>OUR COLLECTION</span>
         <h1>Shop Our Products 🧸</h1>
-        <p>Find something lovely for someone special.</p>
+        <p>
+          Discover beautiful handmade products and find
+          something lovely for someone special.
+        </p>
       </section>
 
       <section className="shop-container">
@@ -478,7 +474,7 @@ function Shop() {
 
             <input
               type="text"
-              placeholder="Search teddy bears and gifts..."
+              placeholder="Search teddy bears, flowers and gifts..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />

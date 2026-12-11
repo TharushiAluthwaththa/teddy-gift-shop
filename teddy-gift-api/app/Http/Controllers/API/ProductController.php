@@ -69,18 +69,37 @@ if ($request->filled('category')) {
     }
 
     // Get one product by slug
-    public function show($slug)
-    {
-        $product = Product::with('category')
-            ->where('slug', $slug)
-            ->where('status', true)
-            ->firstOrFail();
+    
+public function show($slug)
+{
+    // First, search by product slug
+    $product = Product::with('category')
+        ->where('slug', $slug)
+        ->where('status', true)
+        ->first();
 
-        return response()->json([
-            'success' => true,
-            'data' => $product
-        ]);
+    // If not found and the value is numeric, search by product ID
+    if (!$product && is_numeric($slug)) {
+        $product = Product::with('category')
+            ->where('id', $slug)
+            ->where('status', true)
+            ->first();
     }
+
+    // If product does not exist
+    if (!$product) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Product not found.'
+        ], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'data' => $product
+    ]);
+}
+
 
     // Get all products for Admin
 
@@ -129,8 +148,14 @@ public function adminIndex(Request $request)
     
 // Add new product
 // Add new product
+
 public function store(Request $request)
 {
+   \Log::info('PRODUCT COLORS DEBUG', [
+        'colors' => $request->input('colors'),
+        'all_data' => $request->all(),
+    ]);
+
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'category_id' => 'required|exists:categories,id',
@@ -144,6 +169,10 @@ public function store(Request $request)
         // Product Sizes
         'sizes' => 'nullable|array',
         'sizes.*' => 'in:S,M,L',
+
+        // Product Colors
+        'colors' => 'nullable|array',
+        'colors.*' => 'string|max:50',
     ]);
 
     // Generate unique slug
@@ -171,8 +200,9 @@ public function store(Request $request)
         'stock' => $validated['stock'] ?? 0,
         'image' => $imagePath,
 
-        // Save Sizes
+        // Save Sizes and Colors
         'sizes' => $validated['sizes'] ?? [],
+        'colors' => $validated['colors'] ?? [],
 
         'featured' => false,
         'status' => true,
@@ -191,6 +221,7 @@ public function store(Request $request)
    
 // Update existing product
 // Update existing product
+
 public function update(Request $request, $id)
 {
     $product = Product::findOrFail($id);
@@ -208,6 +239,10 @@ public function update(Request $request, $id)
         // Product Sizes
         'sizes' => 'nullable|array',
         'sizes.*' => 'in:S,M,L',
+
+        // Product Colors
+        'colors' => 'nullable|array',
+        'colors.*' => 'string|max:50',
     ]);
 
     $product->name = $validated['name'];
@@ -218,8 +253,9 @@ public function update(Request $request, $id)
     $product->rating = $validated['rating'] ?? 0;
     $product->stock = $validated['stock'];
 
-    // Update Sizes
+    // Update Sizes and Colors
     $product->sizes = $validated['sizes'] ?? [];
+    $product->colors = $validated['colors'] ?? [];
 
     // Upload new image if selected
     if ($request->hasFile('image')) {
@@ -246,6 +282,7 @@ public function update(Request $request, $id)
             : null,
     ]);
 }
+
 
 
     // Delete product

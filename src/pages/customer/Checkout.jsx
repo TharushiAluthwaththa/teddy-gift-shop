@@ -10,6 +10,8 @@ const formatPrice = (price) => {
   })}`;
 };
 
+const ADMIN_WHATSAPP = "+94704530906";
+
 const getProduct = (item) => item.product || {};
 
 const getName = (item) => {
@@ -171,67 +173,148 @@ function Checkout() {
   };
 
   // Place order in Laravel database
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (cart.length === 0) {
-      setError(
-        "Your cart is empty. Please add products first."
+  if (cart.length === 0) {
+    setError("Your cart is empty. Please add products first.");
+    return;
+  }
+
+  setLoading(true);
+  setError("");
+
+  // Open a new tab immediately to avoid popup blocking
+  const whatsappWindow = window.open("about:blank", "_blank");
+
+  try {
+    // Save order in Laravel database first
+    const response = await api.post("/orders", form);
+
+    const newOrder = response.data.order;
+
+    if (!newOrder) {
+      throw new Error("Order response was not received.");
+    }
+
+    // Use saved order items
+    const orderItems = Array.isArray(newOrder.items)
+      ? newOrder.items
+      : [];
+
+    const productDetails = orderItems.map((item, index) => {
+      const name =
+        item.product_name ||
+        item.product?.name ||
+        "Product";
+
+      const quantity = Number(item.quantity || 1);
+      const price = Number(item.unit_price || 0);
+
+      return (
+        `${index + 1}. ${name}\n` +
+        `   Quantity: ${quantity}\n` +
+        `   Price: ${formatPrice(price)}\n` +
+        `   Color: ${item.color || "N/A"}\n` +
+        `   Size: ${item.size || "N/A"}\n` +
+        `   Subtotal: ${formatPrice(item.line_total ?? price * quantity)}`
       );
+    }).join("\n\n");
+
+    // Prepare WhatsApp message
+    const message = `
+🧸 *NEW LUVINA ORDER*
+
+━━━━━━━━━━━━━━━━━━
+
+📦 *Order Details*
+Order Number: ${newOrder.order_number || newOrder.id}
+Order Status: ${newOrder.status || "Pending"}
+
+👤 *Customer Details*
+Name: ${newOrder.customer_name || form.customer_name}
+Phone: ${newOrder.phone || form.phone}
+Email: ${newOrder.email || form.email}
+
+📍 *Delivery Address*
+${newOrder.address || form.address}
+City: ${newOrder.city || form.city}
+Postal Code: ${newOrder.postal_code || form.postal_code || "N/A"}
+
+🛍️ *Ordered Products*
+
+${productDetails || "Product details unavailable"}
+
+━━━━━━━━━━━━━━━━━━
+
+💰 *Payment Details*
+Payment Method: ${newOrder.payment_method || form.payment_method}
+Subtotal: ${formatPrice(newOrder.subtotal ?? subtotal)}
+Delivery Fee: ${formatPrice(newOrder.delivery_fee ?? 0)}
+*Total: ${formatPrice(newOrder.total ?? subtotal)}*
+
+📝 Notes: ${newOrder.notes || form.notes || "No special notes"}
+
+━━━━━━━━━━━━━━━━━━
+
+Thank you for choosing LUVINA! ♡
+    `.trim();
+
+    const whatsappURL =
+  `https://api.whatsapp.com/send?phone=+94704530906&text=${encodeURIComponent(message)}`;
+
+    // Open WhatsApp after successful database save
+    if (whatsappWindow && !whatsappWindow.closed) {
+      whatsappWindow.location.href = whatsappURL;
+    } else {
+      window.open(whatsappURL, "_blank");
+    }
+
+    // Navigate to order success page
+    navigate("/order-success", {
+      state: {
+        order: newOrder,
+      },
+    });
+
+  } catch (err) {
+    console.error("Order Error:", err);
+
+    // Close unused WhatsApp tab if order failed
+    if (whatsappWindow && !whatsappWindow.closed) {
+      whatsappWindow.close();
+    }
+
+    if (err.response?.status === 401) {
+      navigate("/login", {
+        state: { from: "/checkout" },
+      });
       return;
     }
 
-    setLoading(true);
-    setError("");
+    const responseData = err.response?.data;
 
-    try {
-      const response = await api.post("/orders", form);
+    if (responseData?.errors) {
+      const firstError = Object.values(responseData.errors)[0];
 
-      const newOrder = response.data.order;
-
-      if (!newOrder) {
-        throw new Error("Order response was not received.");
-      }
-
-      navigate("/order-success", {
-        state: {
-          order: newOrder,
-        },
-      });
-
-    } catch (err) {
-      console.error("Order Error:", err);
-
-      if (err.response?.status === 401) {
-        navigate("/login", {
-          state: { from: "/checkout" },
-        });
-        return;
-      }
-
-      const responseData = err.response?.data;
-
-      if (responseData?.errors) {
-        const firstError = Object.values(
-          responseData.errors
-        )[0];
-
-        setError(
-          Array.isArray(firstError)
-            ? firstError[0]
-            : "Please check your delivery information."
-        );
-      } else {
-        setError(
-          responseData?.message ||
-          err.message ||
-          "Unable to place your order. Please try again."
-        );
-      }
-    } finally {
-      setLoading(false);
+      setError(
+        Array.isArray(firstError)
+          ? firstError[0]
+          : "Please check your delivery information."
+      );
+    } else {
+      setError(
+        responseData?.message ||
+        err.message ||
+        "Unable to place your order. Please try again."
+      );
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   // Loading screen
   if (cartLoading) {

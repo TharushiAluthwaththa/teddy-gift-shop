@@ -19,7 +19,7 @@ import MyOrders from "./pages/customer/MyOrders";
 import OrderDetails from "./pages/customer/OrderDetails";
 
 import Profile from "./pages/customer/Profile";
-import Teddy from "./pages/customer/Teddy";
+import Flowers from "./pages/customer/Flowers";
 
 import GiftItems from "./pages/customer/GiftItems";
 import About from "./pages/customer/About";
@@ -59,19 +59,25 @@ function App() {
 
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<Shop />} />
+          
+
           <Route path="/categories" element={<Categories />} />
+
           
 
           <Route path="/wishlist" element={<Wishlist />} />
 
-          <Route path="/product/:id" element={<ProductDetails />} />
+
+            <Route path="/product/:slug" element={<ProductDetails />} />
+
+          
 
           <Route path="/customize-teddy" element={<CustomizeTeddy />} />
          
 
           <Route path="/customization-chat" element={<CustomizationChat />} />
 
-          <Route path="/teddy" element={<Teddy />} />
+          <Route path="/flowers" element={<Flowers />} />
          
           <Route path="/gift-items" element={<GiftItems />} />
 

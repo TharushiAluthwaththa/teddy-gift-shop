@@ -5,7 +5,8 @@ import api from "../../services/api";
 import "./ProductDetails.css";
 
 function ProductDetails() {
-    const { id } = useParams();
+    // GET SLUG FROM URL
+    const { slug } = useParams();
     const navigate = useNavigate();
 
     const [product, setProduct] = useState(null);
@@ -16,39 +17,61 @@ function ProductDetails() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Load product details
+    // LOAD PRODUCT DETAILS
     useEffect(() => {
         const fetchProduct = async () => {
             try {
                 setLoading(true);
                 setError("");
+                setProduct(null);
 
-                const response = await api.get(`/products/${id}`);
+                // Use slug obtained at component level
+                const response = await api.get(`/products/${slug}`);
 
-                const productData = response.data.data;
+                const productData = response.data?.data;
+
+                if (!productData) {
+                    throw new Error("Product not found.");
+                }
 
                 setProduct(productData);
 
-                // Default color
-                if (productData.colors?.length > 0) {
-                    setSelectedColor(productData.colors[0]);
-                }
+                // Set default color
+                const productColors = Array.isArray(productData.colors)
+                    ? productData.colors
+                    : [];
+
+                setSelectedColor(productColors[0] || "");
+                setSelectedSize("");
+                setQuantity(1);
 
             } catch (err) {
                 console.error("Product loading error:", err);
-                setError("Product details could not be loaded.");
+                console.error("API Error Response:", err.response?.data);
+
+                setError(
+                    err.response?.data?.message ||
+                    "Product details could not be loaded."
+                );
+
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchProduct();
-    }, [id]);
+        if (slug) {
+            fetchProduct();
+        } else {
+            setError("Product URL slug is missing.");
+            setLoading(false);
+        }
 
-    // Convert sizes into an array safely
+    }, [slug]);
+
+    // GET PRODUCT SIZES
     const getSizes = () => {
         if (!product?.sizes) {
-            return ["S", "M", "L"];
+            return [];
         }
 
         if (Array.isArray(product.sizes)) {
@@ -61,23 +84,45 @@ function ProductDetails() {
 
                 return Array.isArray(parsedSizes)
                     ? parsedSizes
-                    : ["S", "M", "L"];
+                    : [];
             } catch {
-                return ["S", "M", "L"];
+                return [];
             }
         }
 
-        return ["S", "M", "L"];
+        return [];
     };
 
     const sizes = product ? getSizes() : [];
 
-    // Convert colors into an array safely
-    const colors = Array.isArray(product?.colors)
-        ? product.colors
-        : [];
+    // GET PRODUCT COLORS
+    const getColors = () => {
+        if (!product?.colors) {
+            return [];
+        }
 
-    // Product image URL
+        if (Array.isArray(product.colors)) {
+            return product.colors;
+        }
+
+        if (typeof product.colors === "string") {
+            try {
+                const parsedColors = JSON.parse(product.colors);
+
+                return Array.isArray(parsedColors)
+                    ? parsedColors
+                    : [];
+            } catch {
+                return [];
+            }
+        }
+
+        return [];
+    };
+
+    const colors = product ? getColors() : [];
+
+    // PRODUCT IMAGE URL
     const getProductImage = () => {
         if (!product) {
             return "/images/placeholder.png";
@@ -102,26 +147,23 @@ function ProductDetails() {
 
     const productImage = getProductImage();
 
-    // Quantity increase
+    // INCREASE QUANTITY
     const increaseQuantity = () => {
-        if (quantity < product.stock) {
-            setQuantity(quantity + 1);
+        if (quantity < Number(product.stock)) {
+            setQuantity((previous) => previous + 1);
         }
     };
 
-    // Quantity decrease
+    // DECREASE QUANTITY
     const decreaseQuantity = () => {
         if (quantity > 1) {
-            setQuantity(quantity - 1);
+            setQuantity((previous) => previous - 1);
         }
     };
 
-    // Add to Cart
+    // ADD TO CART
     const handleAddToCart = async () => {
-
-        //if (!localStorage.getItem("token"))
-          if (!localStorage.getItem("auth_token"))   
-            {
+        if (!localStorage.getItem("auth_token")) {
             alert("Please login first.");
             navigate("/login");
             return;
@@ -134,6 +176,11 @@ function ProductDetails() {
 
         if (colors.length > 0 && !selectedColor) {
             alert("Please select a product color.");
+            return;
+        }
+
+        if (product.stock <= 0) {
+            alert("This product is out of stock.");
             return;
         }
 
@@ -158,36 +205,32 @@ function ProductDetails() {
         }
     };
 
-    // Add to Wishlist
-    
-const handleAddToWishlist = async () => {
+    // ADD TO WISHLIST
+    const handleAddToWishlist = async () => {
+        if (!localStorage.getItem("auth_token")) {
+            alert("Please login first.");
+            navigate("/login");
+            return;
+        }
 
-    //if (!localStorage.getItem("token")) 
-        if (!localStorage.getItem("auth_token")) 
-        {
-        alert("Please login first.");
-        navigate("/login");
-        return;
-    }
+        try {
+            const response = await api.post("/wishlist", {
+                product_id: product.id
+            });
 
-    try {
-        const response = await api.post("/wishlist", {
-            product_id: product.id
-        });
+            alert(response.data.message);
 
-        alert(response.data.message);
+        } catch (err) {
+            console.error("Wishlist Error:", err);
 
-    } catch (err) {
-        console.error("Wishlist Error:", err);
+            alert(
+                err.response?.data?.message ||
+                "Could not add product to wishlist."
+            );
+        }
+    };
 
-        alert(
-            err.response?.data?.message ||
-            "Could not add product to wishlist."
-        );
-    }
-};
-
-
+    // LOADING
     if (loading) {
         return (
             <div className="product-loading">
@@ -196,6 +239,7 @@ const handleAddToWishlist = async () => {
         );
     }
 
+    // ERROR
     if (error || !product) {
         return (
             <div className="product-error">
@@ -204,10 +248,11 @@ const handleAddToWishlist = async () => {
         );
     }
 
+    // PRODUCT DETAILS PAGE
     return (
         <div className="product-details-container">
 
-            {/* Product Image */}
+            {/* PRODUCT IMAGE */}
             <div className="product-details-image">
                 <img
                     src={productImage}
@@ -219,7 +264,7 @@ const handleAddToWishlist = async () => {
                 />
             </div>
 
-            {/* Product Information */}
+            {/* PRODUCT INFORMATION */}
             <div className="product-details-info">
 
                 <h1>{product.name}</h1>
@@ -232,6 +277,7 @@ const handleAddToWishlist = async () => {
                     ⭐ {product.rating || 0}
                 </div>
 
+                {/* PRICE */}
                 <div className="product-price">
                     Rs. {Number(product.price).toLocaleString("en-LK")}
 
@@ -242,11 +288,12 @@ const handleAddToWishlist = async () => {
                     )}
                 </div>
 
+                {/* DESCRIPTION */}
                 <p className="product-description">
                     {product.description}
                 </p>
 
-                {/* Size Selection */}
+                {/* SIZE SELECTION */}
                 {sizes.length > 0 && (
                     <div className="product-option">
                         <h3>Select Size</h3>
@@ -270,7 +317,7 @@ const handleAddToWishlist = async () => {
                     </div>
                 )}
 
-                {/* Color Selection */}
+                {/* COLOR SELECTION */}
                 {colors.length > 0 && (
                     <div className="product-option">
                         <h3>Select Color</h3>
@@ -294,14 +341,14 @@ const handleAddToWishlist = async () => {
                     </div>
                 )}
 
-                {/* Stock */}
+                {/* STOCK */}
                 <p className="product-stock">
                     {product.stock > 0
                         ? `In Stock: ${product.stock}`
                         : "Out of Stock"}
                 </p>
 
-                {/* Quantity */}
+                {/* QUANTITY */}
                 <div className="quantity-section">
                     <h3>Quantity</h3>
 
@@ -328,7 +375,7 @@ const handleAddToWishlist = async () => {
                     </div>
                 </div>
 
-                {/* Buttons */}
+                {/* ACTION BUTTONS */}
                 <div className="product-action-buttons">
 
                     <button

@@ -1,0 +1,42 @@
+.product-color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.product-color-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid #e5c8d2;
+    border-radius: 8px;
+    background: #fffafc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.product-color-option input {
+    width: 16px;
+    height: 16px;
+    accent-color: #d77b9c;
+    cursor: pointer;
+}
+
+.product-color-option.selected {
+    background: #fdebf2;
+    border: 2px solid #d77b9c;
+    color: #a34d70;
+    font-weight: 600;
+}
+
+.product-color-option:hover {
+    border-color: #d77b9c;
+}
+
+.selected-colors-text {
+    margin-top: 12px;
+    color: #a34d70;
+    font-weight: 600;
+}

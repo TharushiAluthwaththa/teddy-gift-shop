@@ -292,8 +292,8 @@ function Navbar() {
             </button>
 
             <div className={categoriesOpen ? "dropdown-menu show" : "dropdown-menu"}>
-              <NavLink to="/teddy" onClick={closeMenu}>
-                🧸 Teddy Bears
+              <NavLink to="/flowers" onClick={closeMenu}>
+                🧸 Flowers
               </NavLink>
 
               <NavLink to="/gift-items" onClick={closeMenu}>

@@ -1,11 +1,17 @@
 
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useSearchParams,
+  useNavigate,
+} from "react-router-dom";
+
 import api from "../../services/api";
 import ProductCard from "../../components/ProductCard";
 
 function Categories() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const selectedCategory = searchParams.get("category") || "All";
 
@@ -17,9 +23,11 @@ function Categories() {
 
   const [error, setError] = useState("");
 
-  // Category image URL
+  // Category Image URL
   const getImageUrl = (image) => {
-    if (!image) return "/images/GraduationTeddy.jpg";
+    if (!image) {
+      return "/images/GraduationTeddy.jpg";
+    }
 
     if (image.startsWith("http")) {
       return image;
@@ -34,7 +42,7 @@ function Categories() {
     }`;
   };
 
-  // Load categories from Laravel
+  // Load Categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -54,7 +62,7 @@ function Categories() {
     fetchCategories();
   }, []);
 
-  // Load all products from Laravel
+  // Load All Products with Pagination
   useEffect(() => {
     let isMounted = true;
 
@@ -74,24 +82,26 @@ function Categories() {
           });
 
           const pagination = response.data?.data;
-
           const pageProducts = pagination?.data || [];
 
           allProducts = [...allProducts, ...pageProducts];
 
           lastPage = pagination?.last_page || 1;
           currentPage++;
+
         } while (currentPage <= lastPage);
 
         if (isMounted) {
           setProducts(allProducts);
         }
+
       } catch (err) {
         console.error("Products Error:", err);
 
         if (isMounted) {
           setError("Unable to load products.");
         }
+
       } finally {
         if (isMounted) {
           setLoadingProducts(false);
@@ -106,28 +116,34 @@ function Categories() {
     };
   }, []);
 
-  // Find selected category
-  const activeCategory = categories.find(
-    (item) =>
-      item.slug === selectedCategory ||
-      item.name === selectedCategory
-  );
+  // Find Selected Category
+  const activeCategory = categories.find((item) => {
+    return (
+      item.slug?.toLowerCase() === selectedCategory.toLowerCase() ||
+      item.name?.toLowerCase() === selectedCategory.toLowerCase()
+    );
+  });
 
-  // Filter products by category
+  // Filter Products
   const filteredProducts =
     selectedCategory === "All"
       ? products
       : activeCategory
         ? products.filter(
             (product) =>
-              product.category?.slug === activeCategory.slug
+              product.category?.slug === activeCategory.slug ||
+              Number(product.category_id) === Number(activeCategory.id)
           )
         : [];
 
-  // Select category
+  // Category Navigation
   const handleCategory = (slug) => {
     if (slug === "All") {
-      setSearchParams({});
+      navigate("/categories");
+    } else if (slug === "flowers") {
+      navigate("/flowers");
+    } else if (slug === "gift-items") {
+      navigate("/gift-items");
     } else {
       setSearchParams({ category: slug });
     }
@@ -137,15 +153,15 @@ function Categories() {
     <div className="categories-page">
 
       {/* PAGE BANNER */}
-
       <section className="page-banner">
         <span>FIND YOUR FAVORITE</span>
+
         <h1>Our Categories 💗</h1>
+
         <p>Explore our lovely collections.</p>
       </section>
 
       {/* CATEGORY CARDS */}
-
       <section className="section">
 
         {loadingCategories ? (
@@ -153,6 +169,7 @@ function Categories() {
             <h2>Loading Categories... 🧸</h2>
           </div>
         ) : categories.length > 0 ? (
+
           <div className="category-grid">
 
             {categories.map((item) => (
@@ -160,6 +177,7 @@ function Categories() {
                 className="category-card category-select-card"
                 key={item.id}
               >
+
                 <img
                   src={getImageUrl(item.image)}
                   alt={item.name}
@@ -167,6 +185,7 @@ function Categories() {
 
                 <div>
                   <span>🧸</span>
+
                   <h3>{item.name}</h3>
 
                   <p>
@@ -180,10 +199,12 @@ function Categories() {
                     Explore Collection →
                   </button>
                 </div>
+
               </div>
             ))}
 
           </div>
+
         ) : (
           <p className="empty-message">
             No categories available.
@@ -193,10 +214,10 @@ function Categories() {
       </section>
 
       {/* CATEGORY PRODUCTS */}
-
       <section className="section category-products">
 
         <div className="section-heading">
+
           <span>EXPLORE PRODUCTS</span>
 
           <h2>
@@ -208,10 +229,10 @@ function Categories() {
           <p>
             Find your perfect gift from our collection.
           </p>
+
         </div>
 
         {/* CATEGORY FILTER */}
-
         <div className="shop-categories">
 
           <button
@@ -229,8 +250,7 @@ function Categories() {
             <button
               key={item.id}
               className={
-                selectedCategory === item.slug ||
-                selectedCategory === item.name
+                selectedCategory === item.slug
                   ? "filter-active"
                   : ""
               }
@@ -243,7 +263,6 @@ function Categories() {
         </div>
 
         {/* LOADING */}
-
         {loadingProducts && (
           <div className="empty-products">
             <h2>Loading Products... 🧸</h2>
@@ -251,7 +270,6 @@ function Categories() {
         )}
 
         {/* ERROR */}
-
         {!loadingProducts && error && (
           <div className="empty-products">
             <h2>Something Went Wrong</h2>
@@ -260,40 +278,47 @@ function Categories() {
         )}
 
         {/* PRODUCTS */}
+        {!loadingProducts &&
+          !error &&
+          filteredProducts.length > 0 && (
 
-        {!loadingProducts && !error && filteredProducts.length > 0 && (
-          <div className="product-grid">
+            <div className="product-grid">
 
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-              />
-            ))}
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                />
+              ))}
 
-          </div>
-        )}
+            </div>
+          )}
 
         {/* EMPTY */}
-
         {!loadingProducts &&
           !error &&
           filteredProducts.length === 0 && (
+
             <div className="empty-products">
+
               <span>🧸</span>
+
               <h2>No Products Available</h2>
+
               <p>
                 Try selecting another category.
               </p>
+
             </div>
           )}
 
         {/* VIEW ALL */}
-
         <div className="center-button">
+
           <Link to="/shop" className="outline-btn">
             View All Products →
           </Link>
+
         </div>
 
       </section>

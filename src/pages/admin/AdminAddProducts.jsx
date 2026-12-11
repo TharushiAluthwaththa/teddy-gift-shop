@@ -15,7 +15,8 @@ function AdminAddProducts() {
         old_price: "",
         rating: 0,
         stock: 0,
-        sizes: []
+        sizes: [],
+        colors: [],
     });
 
     const [categories, setCategories] = useState([]);
@@ -27,13 +28,27 @@ function AdminAddProducts() {
     const availableSizes = [
         { value: "S", label: "Small (S)" },
         { value: "M", label: "Medium (M)" },
-        { value: "L", label: "Large (L)" }
+        { value: "L", label: "Large (L)" },
     ];
 
+    const availableColors = [
+        "Red",
+        "Pink",
+        "White",
+        "Yellow",
+        "Purple",
+        "Blue",
+        "Orange",
+        "Cream",
+        "Green",
+    ];
+
+    // Load Categories
     useEffect(() => {
         loadCategories();
     }, []);
 
+    // Clean image preview URL
     useEffect(() => {
         return () => {
             if (imagePreview) {
@@ -57,12 +72,13 @@ function AdminAddProducts() {
         }
     };
 
+    // Handle normal input changes
     const handleChange = (e) => {
         const { name, value } = e.target;
 
         setFormData((previous) => ({
             ...previous,
-            [name]: value
+            [name]: value,
         }));
     };
 
@@ -72,10 +88,25 @@ function AdminAddProducts() {
             ...previous,
             sizes: previous.sizes.includes(size)
                 ? previous.sizes.filter((item) => item !== size)
-                : [...previous.sizes, size]
+                : [...previous.sizes, size],
         }));
     };
 
+    // Handle color checkbox selection
+    const handleColorChange = (color) => {
+    setFormData((previous) => {
+        const isSelected = previous.colors.includes(color);
+
+        return {
+            ...previous,
+            colors: isSelected
+                ? previous.colors.filter((item) => item !== color)
+                : [...previous.colors, color],
+        };
+    });
+};
+
+    // Handle image selection
     const handleImageChange = (e) => {
         const selectedFile = e.target.files[0];
 
@@ -84,7 +115,7 @@ function AdminAddProducts() {
         const allowedTypes = [
             "image/jpeg",
             "image/png",
-            "image/webp"
+            "image/webp",
         ];
 
         if (!allowedTypes.includes(selectedFile.type)) {
@@ -101,15 +132,16 @@ function AdminAddProducts() {
 
         setError("");
         setImage(selectedFile);
-
         setImagePreview(URL.createObjectURL(selectedFile));
     };
 
+    // Remove selected image
     const handleRemoveImage = () => {
         setImage(null);
         setImagePreview("");
     };
 
+    // Submit Product
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -127,13 +159,27 @@ function AdminAddProducts() {
             productData.append("rating", formData.rating);
             productData.append("stock", formData.stock);
 
-            // Add selected sizes to FormData
+            // Add selected sizes
             formData.sizes.forEach((size) => {
                 productData.append("sizes[]", size);
             });
 
+            // Add selected colors
+            formData.colors.forEach((color) => {
+                productData.append("colors[]", color);
+            });
+
+            // Add image
             if (image) {
                 productData.append("image", image);
+            }
+
+            // Debug: Check selected colors before sending
+            console.log("Selected Colors:", formData.colors);
+
+            // Debug: Check all FormData values
+            for (const [key, value] of productData.entries()) {
+                console.log(key, value);
             }
 
             const response = await api.post(
@@ -184,7 +230,6 @@ function AdminAddProducts() {
                     {/* Product Name */}
                     <div className="form-group">
                         <label>Product Name</label>
-
                         <input
                             type="text"
                             name="name"
@@ -198,7 +243,6 @@ function AdminAddProducts() {
                     {/* Category */}
                     <div className="form-group">
                         <label>Category</label>
-
                         <select
                             name="category_id"
                             value={formData.category_id}
@@ -226,6 +270,7 @@ function AdminAddProducts() {
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
                             onChange={handleImageChange}
+                            required
                         />
 
                         <small>
@@ -255,7 +300,6 @@ function AdminAddProducts() {
                     {/* Price */}
                     <div className="form-group">
                         <label>Product Price</label>
-
                         <input
                             type="number"
                             name="price"
@@ -270,7 +314,6 @@ function AdminAddProducts() {
                     {/* Old Price */}
                     <div className="form-group">
                         <label>Old Price</label>
-
                         <input
                             type="number"
                             name="old_price"
@@ -284,7 +327,6 @@ function AdminAddProducts() {
                     {/* Stock */}
                     <div className="form-group">
                         <label>Stock Quantity</label>
-
                         <input
                             type="number"
                             name="stock"
@@ -315,7 +357,6 @@ function AdminAddProducts() {
                                         checked={formData.sizes.includes(size.value)}
                                         onChange={() => handleSizeChange(size.value)}
                                     />
-
                                     <span>{size.label}</span>
                                 </label>
                             ))}
@@ -326,10 +367,45 @@ function AdminAddProducts() {
                         </small>
                     </div>
 
+                    {/* Product Colors */}
+                    {/* Product Colors */}
+                {/* Product Colors */}
+<div className="form-group">
+    <label>Available Colors</label>
+
+    <div className="product-color-options">
+        {availableColors.map((color) => (
+            <label
+                key={color}
+                className={`product-color-option ${
+                    formData.colors.includes(color) ? "selected" : ""
+                }`}
+            >
+                <input
+                    type="checkbox"
+                    checked={formData.colors.includes(color)}
+                    onChange={() => handleColorChange(color)}
+                />
+
+                <span>{color}</span>
+            </label>
+        ))}
+    </div>
+
+    <small>
+        Select one or more colors available for this product.
+    </small>
+
+    {formData.colors.length > 0 && (
+        <p className="selected-colors-text">
+            Selected Colors: {formData.colors.join(", ")}
+        </p>
+    )}
+</div>
+
                     {/* Rating */}
                     <div className="form-group">
                         <label>Rating</label>
-
                         <input
                             type="number"
                             name="rating"
@@ -345,7 +421,6 @@ function AdminAddProducts() {
                     {/* Description */}
                     <div className="form-group">
                         <label>Description</label>
-
                         <textarea
                             name="description"
                             placeholder="Enter product description"
