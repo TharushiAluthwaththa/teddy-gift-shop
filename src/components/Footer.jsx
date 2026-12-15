@@ -31,9 +31,10 @@ function Footer() {
 
         <div>
           <h3>Contact</h3>
-          <p>📧 teddylove@gmail.com</p>
+          <p>📧 luvinastores222@gmail.com</p>
           <p>📍 Rathnapura, Sri Lanka</p>
-          <p>📱 +94 70 453 0906</p>
+          <p>📱 
+            +94 769 724 794</p>
         </div>
 
       </div>

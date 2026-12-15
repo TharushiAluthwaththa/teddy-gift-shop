@@ -70,7 +70,7 @@ function Checkout() {
   const [cartLoading, setCartLoading] = useState(true);
 
   // Admin WhatsApp Number
-  const [adminWhatsapp, setAdminWhatsapp] = useState("94704530906");
+  const [adminWhatsapp, setAdminWhatsapp] = useState("+94769724794");
 
   const [form, setForm] = useState({
     customer_name: "",

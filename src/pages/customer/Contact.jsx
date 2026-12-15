@@ -148,7 +148,7 @@ function Contact() {
             <span>📞</span>
             <div>
               <h3>Call Us</h3>
-              <p>0769724794</p>
+              <p>+94769724794</p>
             </div>
           </div>
 
