@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class CustomizeTeddyController extends Controller
 {
-    // Get all teddy and gift customizations with product details
+    // ADMIN ONLY - Get all teddy and gift customizations
     public function index()
     {
         return response()->json([
@@ -19,22 +19,25 @@ class CustomizeTeddyController extends Controller
         ]);
     }
 
-    // Save teddy and gift customization
+    // PUBLIC - Customers can submit customization requests
     public function store(Request $request)
     {
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
+
             'customer_name' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:30',
+
             'gift_type' => 'required|string|max:255',
             'teddy_type' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:100',
             'size' => 'nullable|string|max:100',
             'teddy_name' => 'nullable|string|max:255',
-            'gift_details' => 'nullable|string',
-            'message' => 'nullable|string',
-            'requirements' => 'nullable|string',
+
+            'gift_details' => 'nullable|string|max:2000',
+            'message' => 'nullable|string|max:2000',
+            'requirements' => 'nullable|string|max:2000',
         ]);
 
         $customization = CustomizeTeddy::create($validated);
@@ -46,7 +49,7 @@ class CustomizeTeddyController extends Controller
         ], 201);
     }
 
-    // Get one customization with product details
+    // ADMIN ONLY - Get one customization
     public function show($id)
     {
         return response()->json([
@@ -55,7 +58,7 @@ class CustomizeTeddyController extends Controller
         ]);
     }
 
-    // Update status
+    // ADMIN ONLY - Update customization status
     public function update(Request $request, $id)
     {
         $customization = CustomizeTeddy::findOrFail($id);
@@ -73,10 +76,10 @@ class CustomizeTeddyController extends Controller
         ]);
     }
 
-    // Delete customization
+    // ADMIN ONLY - Delete customization
     public function destroy($id)
     {
-        CustomizeTeddy::findOrFail($id)->delete();
+        $customization = CustomizeTeddy::findOrFail($id)->delete();
 
         return response()->json([
             'success' => true,

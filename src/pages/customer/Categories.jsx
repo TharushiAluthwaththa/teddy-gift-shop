@@ -166,7 +166,7 @@ function Categories() {
 
         {loadingCategories ? (
           <div className="empty-products">
-            <h2>Loading Categories... 🧸</h2>
+            <h2>Loading Categories...  🎀 </h2>
           </div>
         ) : categories.length > 0 ? (
 
@@ -184,7 +184,7 @@ function Categories() {
                 />
 
                 <div>
-                  <span>🧸</span>
+                  <span> 🎀 </span>
 
                   <h3>{item.name}</h3>
 
@@ -265,7 +265,7 @@ function Categories() {
         {/* LOADING */}
         {loadingProducts && (
           <div className="empty-products">
-            <h2>Loading Products... 🧸</h2>
+            <h2>Loading Products...  🎀 </h2>
           </div>
         )}
 
@@ -301,7 +301,7 @@ function Categories() {
 
             <div className="empty-products">
 
-              <span>🧸</span>
+              <span> 🎀 </span>
 
               <h2>No Products Available</h2>
 

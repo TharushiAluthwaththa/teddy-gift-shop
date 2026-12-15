@@ -1,15 +1,22 @@
+
 import React from "react";
 import { Link } from "react-router-dom";
 import "./About.css";
+import SEO from "../../components/SEO";
 
 function About() {
   return (
     <div className="about-page">
 
+      <SEO
+        title="About LUVINA | Our Story"
+        description="Discover LUVINA, a Sri Lankan online shop offering beautiful handmade flowers, decorative lamps, teddy bears and unique gifts for every special occasion."
+      />
+
       {/* Hero section */}
       <section className="about-hero">
         <div className="about-hero-content">
-          <span>WELCOME TO TEDDY LOVE 🧸</span>
+          <span>WELCOME TO LUVINA</span>
 
           <h1>
             Every Gift
@@ -33,8 +40,8 @@ function About() {
 
         <div className="about-story-image">
           <img
-            src="/images/our-story.jpg"
-            alt="Beautiful Teddy Bear"
+            src="/images/magicbicycle.jpg"
+            alt="Beautiful handmade decorative bicycle"
           />
         </div>
 
@@ -44,15 +51,15 @@ function About() {
           <h2>A Little Love Behind Every Gift</h2>
 
           <p>
-            TeddyLove was created with a simple idea:
+            LUVINA was created with a simple idea:
             to make every special moment more meaningful
-            through adorable teddy bears and thoughtful gifts.
+            through beautiful handmade creations and thoughtful gifts.
           </p>
 
           <p>
-            From cute teddy bears to personalized gifts
-            and graduation teddy bears, we want to help
-            you make your loved ones feel special.
+            From handmade flowers and decorative lamps
+            to teddy bears and personalized gifts, we want
+            to help you make your loved ones feel special.
           </p>
         </div>
 
@@ -60,18 +67,24 @@ function About() {
 
       {/* About section */}
       <section className="about-extra">
-        <h2>About Teddy Gift Shop 🧸</h2>
+
+        <h2>About LUVINA</h2>
 
         <div className="about-story-image">
-             <img
-                 src="/images/our-story.jpg"
-                  alt="Beautiful Teddy Bear"
-               />
+          <img
+            src="/images/our-page.jpg"
+            alt="Beautiful LUVINA handmade creations"
+          />
         </div>
+
         <p>
-          Welcome to Teddy Gift Shop!
-          We provide beautiful teddy bears and special gifts.
+          Welcome to LUVINA!
+          We offer beautiful handmade flowers, decorative items
+          and special gifts for your loved ones.
+          Discover something special for every occasion
+          with islandwide delivery across Sri Lanka.
         </p>
+
       </section>
 
     </div>

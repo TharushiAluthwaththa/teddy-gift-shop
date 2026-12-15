@@ -45,14 +45,14 @@ function AdminLogin() {
   return (
     <div className="admin-login-page">
       <div className="admin-login-card">
-        <div className="admin-login-logo">🧸</div>
+        <div className="admin-login-logo">🎀</div>
 
-        <h1>TeddyLove</h1>
+        <h1>LUVINA</h1>
         <p className="admin-login-subtitle">ADMINISTRATION PORTAL</p>
 
         <div className="admin-login-welcome">
           <h2>Welcome Back!</h2>
-          <p>Sign in to manage your TeddyLove store.</p>
+          <p>Sign in to manage your Luvina store.</p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -105,7 +105,7 @@ function AdminLogin() {
         </form>
 
         <div className="admin-login-footer">
-          <Link to="/">← Back to TeddyLove Store</Link>
+          <Link to="/">← Back to Luvina Store</Link>
         </div>
       </div>
     </div>

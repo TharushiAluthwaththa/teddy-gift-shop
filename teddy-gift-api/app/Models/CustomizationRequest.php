@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;  
+use Illuminate\Database\Eloquent\Model;
 
 class CustomizationRequest extends Model
 {
@@ -20,5 +20,9 @@ class CustomizationRequest extends Model
         'message',
         'requirements',
         'status',
+    ];
+
+    protected $attributes = [
+        'status' => 'Pending',
     ];
 }

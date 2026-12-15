@@ -1,5 +1,7 @@
 
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+
 import {
   Package,
   ShoppingBag,
@@ -9,6 +11,9 @@ import {
   Clock,
   CheckCircle,
   Truck,
+  Mail,
+  ArrowRight,
+  RefreshCw,
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -132,7 +137,9 @@ function AdminDashboard() {
     return (
       <div className="admin-dashboard dashboard-error">
         <p>{error}</p>
+
         <button onClick={fetchDashboard}>
+          <RefreshCw size={16} />
           Try Again
         </button>
       </div>
@@ -141,31 +148,67 @@ function AdminDashboard() {
 
   return (
     <div className="admin-dashboard">
+
+      {/* Dashboard Heading */}
+
       <div className="dashboard-heading">
         <div>
           <h1>Dashboard Overview</h1>
           <p>
-            Here is what's happening in your TeddyLove store today.
+            Here is what's happening in your LUVINA store today.
           </p>
         </div>
 
         <div className="dashboard-heading-actions">
           <span className="dashboard-date">
-            🧸 TeddyLove Store
+            🎀 LUVINA
           </span>
 
           <button
             className="dashboard-refresh"
             onClick={fetchDashboard}
           >
-            ↻ Refresh
+            <RefreshCw size={15} />
+            Refresh
           </button>
         </div>
       </div>
 
+      {/* Customer Messages Shortcut */}
+
+      <section className="dashboard-contact-shortcut">
+
+        <div className="dashboard-contact-icon">
+          <Mail size={25} />
+        </div>
+
+        <div className="dashboard-contact-info">
+          <span className="dashboard-contact-label">
+            CUSTOMER SUPPORT
+          </span>
+
+          <h3>Customer Messages</h3>
+
+          <p>
+            View and manage messages sent through your LUVINA
+            Contact page.
+          </p>
+        </div>
+
+        <Link
+          to="/admin/contact-messages"
+          className="dashboard-contact-link"
+        >
+          View Messages
+          <ArrowRight size={17} />
+        </Link>
+
+      </section>
+
       {/* Dashboard Statistics */}
 
       <div className="dashboard-stats">
+
         {initialStats.map((item) => {
           const Icon = item.icon;
           const value = stats[item.key] || 0;
@@ -194,12 +237,15 @@ function AdminDashboard() {
             </div>
           );
         })}
+
       </div>
 
       {/* Sales and Order Summary */}
 
       <div className="dashboard-content-grid">
+
         <section className="dashboard-panel sales-panel">
+
           <div className="dashboard-panel-heading">
             <div>
               <h3>Sales Overview</h3>
@@ -212,6 +258,7 @@ function AdminDashboard() {
           </div>
 
           <div className="sales-chart">
+
             {sales.map((item, index) => {
               const amount = Number(item.amount || 0);
               const height = (amount / maxSales) * 100;
@@ -239,18 +286,22 @@ function AdminDashboard() {
                 </div>
               );
             })}
+
           </div>
 
           <p className="chart-note">
             Sales are calculated using Paid Revenue records.
           </p>
+
         </section>
 
         <section className="dashboard-panel quick-panel">
+
           <h3>Order Summary</h3>
           <p>Current order status</p>
 
           <div className="quick-order-item">
+
             <span className="quick-order-icon pending">
               <Clock size={18} />
             </span>
@@ -259,9 +310,11 @@ function AdminDashboard() {
               <strong>{orderSummary.pending || 0}</strong>
               <small>Pending Orders</small>
             </div>
+
           </div>
 
           <div className="quick-order-item">
+
             <span className="quick-order-icon processing">
               <Package size={18} />
             </span>
@@ -270,9 +323,11 @@ function AdminDashboard() {
               <strong>{orderSummary.processing || 0}</strong>
               <small>Processing Orders</small>
             </div>
+
           </div>
 
           <div className="quick-order-item">
+
             <span className="quick-order-icon delivered">
               <CheckCircle size={18} />
             </span>
@@ -281,26 +336,34 @@ function AdminDashboard() {
               <strong>{orderSummary.delivered || 0}</strong>
               <small>Completed Orders</small>
             </div>
+
           </div>
+
         </section>
+
       </div>
 
       {/* Recent Orders */}
 
       <section className="dashboard-panel recent-orders-panel">
+
         <div className="dashboard-panel-heading">
+
           <div>
             <h3>Recent Orders</h3>
             <p>Latest customer orders in your store</p>
           </div>
 
-          <a href="/admin/orders">
+          <Link to="/admin/orders">
             View All Orders →
-          </a>
+          </Link>
+
         </div>
 
         <div className="admin-table-wrapper">
+
           <table className="admin-dashboard-table">
+
             <thead>
               <tr>
                 <th>Order ID</th>
@@ -312,9 +375,13 @@ function AdminDashboard() {
             </thead>
 
             <tbody>
+
               {orders.length > 0 ? (
+
                 orders.map((order, index) => (
+
                   <tr key={`${order.id}-${index}`}>
+
                     <td className="order-id">
                       {order.id}
                     </td>
@@ -343,19 +410,32 @@ function AdminDashboard() {
                         {order.status || "Pending"}
                       </span>
                     </td>
+
                   </tr>
+
                 ))
+
               ) : (
+
                 <tr>
-                  <td colSpan="5" className="dashboard-no-orders">
+                  <td
+                    colSpan="5"
+                    className="dashboard-no-orders"
+                  >
                     No orders available.
                   </td>
                 </tr>
+
               )}
+
             </tbody>
+
           </table>
+
         </div>
+
       </section>
+
     </div>
   );
 }

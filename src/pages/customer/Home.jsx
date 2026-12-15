@@ -150,6 +150,25 @@ function Home() {
             </div>
           </Link>
 
+
+ {/* FLOWERS */}
+          <Link
+            to="/flowers"
+            className="category-card"
+          >
+            <img
+              src="/images/rp1.jpeg"
+              alt="Handmade pipe cleaner flowers"
+            />
+
+            <div>
+              <h3>Flowers</h3>
+              <span>Explore Flowers →</span>
+            </div>
+          </Link>
+
+
+
         </div>
 
       </section>

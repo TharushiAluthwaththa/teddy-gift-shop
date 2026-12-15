@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { formatPrice } from "../../utils/orderUtils";
 import api from "../../services/api";
 import "./OrderPages.css";
+import SEO from "../../components/SEO";
 
 function MyOrders() {
   const [orders, setOrders] = useState([]);
@@ -63,10 +64,15 @@ function MyOrders() {
 
   return (
     <div className="order-page">
+      <SEO
+  title="My Orders"
+  description="View and track your LUVINA orders."
+  noIndex={true}
+/>
       <div className="order-container">
 
         <div className="order-heading">
-          <span>YOUR TEDDYLOVE ACCOUNT</span>
+          <span>YOUR LUVINA ACCOUNT</span>
           <h1>My Orders <span>♡</span></h1>
           <p>Keep track of all your lovely purchases.</p>
         </div>
@@ -82,7 +88,7 @@ function MyOrders() {
           <div className="empty-cart">
             <div className="empty-cart-icon">📦</div>
             <h2>No Orders Yet</h2>
-            <p>Your TeddyLove shopping journey starts here.</p>
+            <p>Your LUVINA shopping journey starts here..</p>
 
             <Link to="/shop" className="order-primary-btn">
               Start Shopping →

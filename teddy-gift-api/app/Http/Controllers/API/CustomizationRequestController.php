@@ -8,29 +8,36 @@ use Illuminate\Http\Request;
 
 class CustomizationRequestController extends Controller
 {
+    // ADMIN ONLY - View all customization requests
     public function index()
     {
+        $customizations = CustomizationRequest::latest()->get();
+
         return response()->json([
             'success' => true,
-            'data' => CustomizationRequest::latest()->get()
+            'data' => $customizations
         ]);
     }
 
+    // PUBLIC - Customers can submit customization requests
     public function store(Request $request)
     {
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:30',
+
             'teddy_type' => 'required|string|max:255',
             'color' => 'required|string|max:100',
             'size' => 'required|string|max:100',
             'teddy_name' => 'required|string|max:255',
+
             'university' => 'nullable|string|max:255',
             'garland_color' => 'nullable|string|max:100',
             'scroll_or_book' => 'nullable|string|max:100',
-            'message' => 'nullable|string',
-            'requirements' => 'nullable|string',
+
+            'message' => 'nullable|string|max:2000',
+            'requirements' => 'nullable|string|max:2000',
         ]);
 
         $customization = CustomizationRequest::create($validated);
@@ -42,6 +49,7 @@ class CustomizationRequestController extends Controller
         ], 201);
     }
 
+    // ADMIN ONLY - View a single request
     public function show($id)
     {
         $customization = CustomizationRequest::findOrFail($id);
@@ -52,6 +60,7 @@ class CustomizationRequestController extends Controller
         ]);
     }
 
+    // ADMIN ONLY - Update request status
     public function update(Request $request, $id)
     {
         $customization = CustomizationRequest::findOrFail($id);
@@ -69,9 +78,11 @@ class CustomizationRequestController extends Controller
         ]);
     }
 
+    // ADMIN ONLY - Delete a request
     public function destroy($id)
     {
         $customization = CustomizationRequest::findOrFail($id);
+
         $customization->delete();
 
         return response()->json([

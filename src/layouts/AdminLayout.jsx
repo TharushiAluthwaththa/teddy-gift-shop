@@ -54,9 +54,9 @@ function AdminLayout() {
 
       <aside className={`admin-sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="admin-brand">
-          <div className="admin-brand-icon">🧸</div>
+          <div className="admin-brand-icon">🎀</div>
           <div>
-            <h2>TeddyLove</h2>
+            <h2>LUVINA</h2>
             <span>ADMIN PANEL</span>
           </div>
 
@@ -106,8 +106,8 @@ function AdminLayout() {
 
         <div className="admin-sidebar-bottom">
           <div className="admin-help-card">
-            <span>🧸</span>
-            <h4>Welcome to TeddyLove!</h4>
+            <span>🎀</span>
+            <h4>Welcome to Luvina!</h4>
             <p>Manage your store from one place.</p>
           </div>
 

@@ -1,6 +1,8 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import SEO from "../../components/SEO";
 import "./Cart.css";
 
 const getProduct = (item) => item.product || {};
@@ -12,7 +14,7 @@ const getName = (item) => {
     product.name ||
     product.product_name ||
     product.title ||
-    "Teddy Gift"
+    "LUVINA Product"
   );
 };
 
@@ -171,11 +173,17 @@ function Cart() {
   return (
     <div className="modern-cart-page">
 
+      <SEO
+        title="Shopping Cart"
+        description="View your LUVINA shopping cart and review your selected handmade products and gifts."
+        noIndex={true}
+      />
+
       {/* Page Header */}
       <div className="modern-cart-header">
         <div>
           <span className="cart-eyebrow">
-            TEDDYLOVE COLLECTION
+            LUVINA COLLECTION
           </span>
 
           <h1>
@@ -204,7 +212,7 @@ function Cart() {
             <h2>Your bag is waiting for love!</h2>
 
             <p>
-              You haven't added any teddy bears or gifts yet.
+              You haven't added any products or gifts yet.
               Explore our collection and find something special.
             </p>
 
@@ -250,7 +258,7 @@ function Cart() {
                 const category =
                   product.category?.name ||
                   product.category ||
-                  "TeddyLove Gift";
+                  "LUVINA Product";
 
                 return (
                   <div
@@ -420,7 +428,7 @@ function Cart() {
 
                 <div>
                   <span>♡</span>
-                  <p>Thank you for supporting TeddyLove</p>
+                  <p>Thank you for supporting LUVINA</p>
                 </div>
 
               </div>

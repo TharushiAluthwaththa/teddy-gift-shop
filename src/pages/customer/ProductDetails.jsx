@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
+import SEO from "../../components/SEO";
 import "./ProductDetails.css";
 
 function ProductDetails() {
@@ -25,7 +26,6 @@ function ProductDetails() {
                 setError("");
                 setProduct(null);
 
-                // Use slug obtained at component level
                 const response = await api.get(`/products/${slug}`);
 
                 const productData = response.data?.data;
@@ -251,6 +251,15 @@ function ProductDetails() {
     // PRODUCT DETAILS PAGE
     return (
         <div className="product-details-container">
+
+            {/* DYNAMIC PRODUCT SEO */}
+            <SEO
+                title={product.name}
+                description={
+                    product.description ||
+                    `Discover ${product.name} at LUVINA. Shop beautiful handmade products and unique gifts with islandwide delivery across Sri Lanka.`
+                }
+            />
 
             {/* PRODUCT IMAGE */}
             <div className="product-details-image">

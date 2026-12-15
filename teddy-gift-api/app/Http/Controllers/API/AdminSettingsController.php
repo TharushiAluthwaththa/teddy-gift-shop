@@ -9,14 +9,14 @@ use App\Models\Setting;
 
 class AdminSettingsController extends Controller
 {
-    // Get Settings
+    // Get Admin Settings
     public function index()
     {
         $settings = Setting::first();
 
         if (!$settings) {
             $settings = Setting::create([
-                'store_name' => 'TeddyLove',
+                'store_name' => 'LUVINA',
                 'currency' => 'LKR',
             ]);
         }
@@ -27,7 +27,21 @@ class AdminSettingsController extends Controller
         ], 200);
     }
 
-    // Update Settings
+    // Get Public Store Settings
+    public function publicSettings()
+    {
+        $settings = Setting::first();
+
+        return response()->json([
+            'teddy_gift_whatsapp' =>
+                $settings?->teddy_gift_whatsapp ?: '94704530906',
+
+            'graduation_whatsapp' =>
+                $settings?->graduation_whatsapp ?: '94704530906',
+        ], 200);
+    }
+
+    // Update Admin Settings
     public function update(Request $request)
     {
         $validator = Validator::make($request->all(), [

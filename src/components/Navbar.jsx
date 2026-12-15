@@ -293,7 +293,7 @@ function Navbar() {
 
             <div className={categoriesOpen ? "dropdown-menu show" : "dropdown-menu"}>
               <NavLink to="/flowers" onClick={closeMenu}>
-                🧸 Flowers
+                 🎀 Flowers
               </NavLink>
 
               <NavLink to="/gift-items" onClick={closeMenu}>
@@ -312,7 +312,7 @@ function Navbar() {
 
             <div className={customizeOpen ? "dropdown-menu show" : "dropdown-menu"}>
               <NavLink to="/customize-teddy" onClick={closeMenu}>
-                🧸 Teddy & Gift Customization
+                 🎀 Flowers & Gift Customization
               </NavLink>
             </div>
           </div>
@@ -425,7 +425,7 @@ function Navbar() {
       <aside className={menuOpen ? "mobile-sidebar open" : "mobile-sidebar"}>
 
         <div className="sidebar-header">
-          <h3>🧸 Teddy<span>Love</span></h3>
+          <h3>  🎀 <span>LUVINA</span></h3>
 
           <button
             className="sidebar-close"
@@ -462,7 +462,7 @@ function Navbar() {
 
           <NavLink to="/" onClick={closeMenu}>⌂ Home</NavLink>
           <NavLink to="/shop" onClick={closeMenu}>🛍 Shop All</NavLink>
-          <NavLink to="/teddy" onClick={closeMenu}>🧸 Teddy Bears</NavLink>
+          <NavLink to="/teddy" onClick={closeMenu}> 🎀 Flowers</NavLink>
           <NavLink to="/gift-items" onClick={closeMenu}>🎁 Gift Items</NavLink>
           <NavLink to="/customize-teddy" onClick={closeMenu}>✨ Customize</NavLink>
           <NavLink to="/about" onClick={closeMenu}>♡ About</NavLink>

@@ -5,13 +5,9 @@ import "./CustomizeTeddy.css";
 
 const WHATSAPP_NUMBER = "94704530906";
 
-// Laravel storage image URL
 const getImageUrl = (image) => {
   if (!image) return "";
-
-  if (image.startsWith("http")) {
-    return image;
-  }
+  if (image.startsWith("http")) return image;
 
   const apiBase = (
     api.defaults?.baseURL || "http://127.0.0.1:8000/api"
@@ -25,11 +21,11 @@ function CustomizeTeddy() {
     customer_name: "",
     email: "",
     phone: "",
-    gift_type: "Teddy Bear",
-    teddy_type: "Birthday Teddy",
-    color: "",
+    gift_type: "Gift Flowers",
+    flower_type: "Rose Bouquet",
+    color: "Pink",
     size: "Medium",
-    teddy_name: "",
+    wrapping_style: "Premium",
     gift_details: "",
     message: "",
     requirements: "",
@@ -38,7 +34,7 @@ function CustomizeTeddy() {
   const [form, setForm] = useState(initialForm);
 
   const [products, setProducts] = useState([]);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProducts, setSelectedProducts] = useState([]);
 
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
@@ -47,7 +43,7 @@ function CustomizeTeddy() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Load all products from Laravel API
+  // Load all products
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -71,7 +67,6 @@ function CustomizeTeddy() {
           }
 
           const pageProducts = pagination?.data || [];
-
           allProducts = [...allProducts, ...pageProducts];
 
           lastPage = pagination?.last_page || 1;
@@ -80,11 +75,14 @@ function CustomizeTeddy() {
 
         setProducts(
           allProducts.filter(
-            (product) => product.status === true || product.status === 1
+            (product) =>
+              product.status === true ||
+              product.status === 1 ||
+              product.status === "1"
           )
         );
       } catch (err) {
-        console.error("Products loading error:", err);
+        console.error(err);
         setProductsError("Unable to load products. Please try again.");
       } finally {
         setProductsLoading(false);
@@ -104,16 +102,17 @@ function CustomizeTeddy() {
     }));
 
     if (name === "gift_type") {
-      setSelectedProduct(null);
+      setSelectedProducts([]);
       setError("");
+      setSuccess("");
     }
   };
 
-  // Filter products according to category IDs
+  // Filter products according to selected category
   const filteredProducts = products.filter((product) => {
     const categoryId = Number(product.category_id);
 
-    if (form.gift_type === "Teddy Bear") {
+    if (form.gift_type === "Gift Flowers") {
       return categoryId === 1;
     }
 
@@ -124,18 +123,24 @@ function CustomizeTeddy() {
     return false;
   });
 
-  // Select product image
+  // Select multiple products
   const handleProductSelect = (product) => {
-    setSelectedProduct(product);
+    setSelectedProducts((prev) =>
+      prev.some((item) => item.id === product.id)
+        ? prev.filter((item) => item.id !== product.id)
+        : [...prev, product]
+    );
+
     setError("");
+    setSuccess("");
   };
 
   // Submit customization
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!selectedProduct) {
-      setError("Please select a Teddy or Gift image before submitting.");
+    if (selectedProducts.length === 0) {
+      setError("Please select at least one product.");
       return;
     }
 
@@ -143,75 +148,119 @@ function CustomizeTeddy() {
     setError("");
     setSuccess("");
 
-    const whatsappWindow = window.open("about:blank", "_blank");
-
-    const selectedImageUrl = getImageUrl(selectedProduct.image);
+    const selectedProductsText = selectedProducts
+      .map(
+        (product, index) =>
+          `${index + 1}. ${product.name}
+Product ID: ${product.id}
+Price: Rs. ${product.price}
+Image: ${getImageUrl(product.image)}`
+      )
+      .join("\n\n");
 
     const whatsappMessage = `
-🧸 *TEDDYLOVE - CUSTOMIZATION REQUEST*
+🎀 *LUVINA - CUSTOMIZATION REQUEST*
 
 👤 *CUSTOMER DETAILS*
 
 Name: ${form.customer_name}
 Email: ${form.email || "Not provided"}
-Phone: ${form.phone || "Not provided"}
+Phone: ${form.phone}
 
-🎁 *SELECTED PRODUCT*
+🎁 *SELECTED CATEGORY*
 
-Product ID: ${selectedProduct.id}
-Product Name: ${selectedProduct.name}
-Category: ${selectedProduct.category?.name || form.gift_type}
-Product Price: Rs. ${selectedProduct.price}
+${form.gift_type}
 
-Product Image:
-${selectedImageUrl}
+🛍️ *SELECTED PRODUCTS*
 
-🎀 *CUSTOMIZATION DETAILS*
-
-Item: ${form.gift_type}
+${selectedProductsText}
 
 ${
-  form.gift_type === "Teddy Bear"
+  form.gift_type === "Gift Flowers"
     ? `
-Teddy Type: ${form.teddy_type}
-Teddy Color: ${form.color}
-Teddy Size: ${form.size}
-Name on Teddy: ${form.teddy_name || "Not provided"}
+🌸 *FLOWER CUSTOMIZATION*
+
+Flower Type: ${form.flower_type}
+Colour: ${form.color}
+Bouquet Size: ${form.size}
+Wrapping Style: ${form.wrapping_style}
+
+Additional Details:
+${form.gift_details || "Not provided"}
 `
     : `
-Gift Details: ${form.gift_details}
+🎁 *GIFT ITEM DETAILS*
+
+${form.gift_details || "Not provided"}
 `
 }
 
-💌 *ADDITIONAL DETAILS*
+💌 *SPECIAL MESSAGE*
 
-Special Message:
 ${form.message || "Not provided"}
 
 Other Requirements:
 ${form.requirements || "Not provided"}
 
-Thank you for choosing TeddyLove! 🧸
+Thank you for choosing LUVINA! 🌸
 `;
 
+    // Open WhatsApp tab before API request
+    const whatsappWindow = window.open("about:blank", "_blank");
+
     try {
-      // Save customization details to Laravel database
-      
-// Save customization details with selected product ID
-const customizationData = {
-  ...form,
-  product_id: selectedProduct.id,
-};
+      const customizationData = {
+        customer_name: form.customer_name,
+        email: form.email,
+        phone: form.phone,
 
-const response = await api.post(
-  "/customize-teddies",
-  customizationData
-);
+        gift_type: form.gift_type,
 
+        // Keep legacy fields for existing Laravel backend compatibility
+        teddy_type:
+          form.gift_type === "Gift Flowers"
+            ? form.flower_type
+            : "Gift Item",
 
-      console.log("Customization Saved:", response.data);
+        flowers_type:
+          form.gift_type === "Gift Flowers"
+            ? form.flower_type
+            : "",
 
-      // Open WhatsApp after successful database save
+        color:
+          form.gift_type === "Gift Flowers"
+            ? form.color
+            : "",
+
+        size:
+          form.gift_type === "Gift Flowers"
+            ? form.size
+            : "",
+
+        teddy_name: "",
+
+        gift_details:
+          form.gift_type === "Gift Flowers"
+            ? `Wrapping Style: ${form.wrapping_style}\n${form.gift_details}`
+            : form.gift_details,
+
+        message: form.message,
+        requirements: form.requirements,
+
+        // First product for old backend compatibility
+        product_id: selectedProducts[0].id,
+
+        // All selected products (Laravel must support this field)
+        product_ids: selectedProducts.map((product) => product.id),
+      };
+
+      const response = await api.post(
+        "/customize-teddies",
+        customizationData
+      );
+
+      console.log("Customization saved:", response.data);
+
       const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
         whatsappMessage
       )}`;
@@ -223,13 +272,13 @@ const response = await api.post(
       }
 
       setSuccess(
-        "Customization saved successfully! Please send the WhatsApp message."
+        "Your customization request has been saved! Please send your WhatsApp message."
       );
 
       setForm({ ...initialForm });
-      setSelectedProduct(null);
+      setSelectedProducts([]);
     } catch (err) {
-      console.error("Customization Error:", err);
+      console.error("Customization error:", err);
 
       if (whatsappWindow) {
         whatsappWindow.close();
@@ -242,7 +291,7 @@ const response = await api.post(
       } else {
         setError(
           err.response?.data?.message ||
-            "Unable to submit. Please try again."
+            "Unable to submit your request. Please try again."
         );
       }
     } finally {
@@ -250,39 +299,33 @@ const response = await api.post(
     }
   };
 
-  // Show selected product only, or all products if nothing is selected
-  const displayedProducts = selectedProduct
-    ? [selectedProduct]
-    : filteredProducts;
-
   return (
     <div className="container py-5 customize-page">
 
-      {/* Page Heading */}
+      {/* PAGE HEADING */}
       <div className="text-center mb-5">
-        <h2>Teddy & Gift Customization 🧸</h2>
+        <h2>Customize Your Flowers & Gifts 🎀</h2>
 
         <p className="text-muted">
-          Choose your favourite design and create a special gift.
+          Choose your favourite designs and create a special gift with LUVINA.
         </p>
       </div>
 
       <div
         className="card shadow-sm border-0 mx-auto"
-        style={{ maxWidth: "1000px" }}
+        style={{ maxWidth: "1050px" }}
       >
         <div className="card-body p-4 p-md-5">
 
           <form onSubmit={handleSubmit}>
 
-            {/* Customer Details */}
+            {/* CUSTOMER DETAILS */}
             <h5 className="mb-3">👤 Customer Details</h5>
 
             <div className="row">
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">Full Name *</label>
-
+                <label>Full Name *</label>
                 <input
                   type="text"
                   className="form-control"
@@ -295,8 +338,7 @@ const response = await api.post(
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">Email Address</label>
-
+                <label>Email Address</label>
                 <input
                   type="email"
                   className="form-control"
@@ -308,8 +350,7 @@ const response = await api.post(
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">Phone Number</label>
-
+                <label>Phone Number *</label>
                 <input
                   type="tel"
                   className="form-control"
@@ -317,6 +358,7 @@ const response = await api.post(
                   placeholder="Enter your phone number"
                   value={form.phone}
                   onChange={handleChange}
+                  required
                 />
               </div>
 
@@ -324,35 +366,38 @@ const response = await api.post(
 
             <hr className="my-4" />
 
-            {/* Select Customization Type */}
-            <h5 className="mb-3">🎁 Customization Type</h5>
+            {/* CATEGORY SELECTION */}
+            <h5 className="mb-3">🎁 Choose Your Category</h5>
 
             <div className="mb-3">
-              <label className="form-label">Select Item *</label>
+              <label>Select Customization Type *</label>
 
               <select
                 className="form-select"
                 name="gift_type"
                 value={form.gift_type}
                 onChange={handleChange}
-                required
               >
-                <option value="Teddy Bear">Teddy Bear</option>
-                <option value="Gift Item">Gift Item</option>
+                <option value="Gift Flowers">🌸 Gift Flowers</option>
+                <option value="Gift Item">🎁 Gift Items</option>
               </select>
             </div>
 
-            {/* Product Gallery */}
+            {/* PRODUCT GALLERY */}
             <div className="mt-4">
 
               <h5 className="mb-2">
-                {form.gift_type === "Teddy Bear"
-                  ? "🧸 Choose Your Teddy"
-                  : "🎀 Choose Your Gift"}
+                {form.gift_type === "Gift Flowers"
+                  ? "🌸 Choose Your Favourite Flowers"
+                  : "🎁 Choose Your Favourite Gift Items"}
               </h5>
 
               <p className="text-muted">
-                Select your favourite product image.
+                Select as many designs as you like. Click again to remove a selection.
+              </p>
+
+              <p className="small fw-semibold" style={{ color: "#b76e79" }}>
+                Selected: {selectedProducts.length} product(s)
               </p>
 
               {productsLoading && (
@@ -369,188 +414,160 @@ const response = await api.post(
 
               {!productsLoading && !productsError && (
                 <>
-                  {displayedProducts.length === 0 ? (
+                  {filteredProducts.length === 0 ? (
                     <div className="alert alert-info">
                       No products available in this category.
                     </div>
                   ) : (
-                    <div className="row g-3">
 
-                      {displayedProducts.map((product) => (
-                        <div
-                          className="col-6 col-md-4 col-lg-3"
-                          key={product.id}
-                        >
+                    <div className="row g-3 mt-2">
 
+                      {filteredProducts.map((product) => {
+                        const isSelected = selectedProducts.some(
+                          (item) => item.id === product.id
+                        );
+
+                        return (
                           <div
-                            className={`customize-product-card ${
-                              selectedProduct?.id === product.id
-                                ? "selected"
-                                : ""
-                            }`}
-                            onClick={() => handleProductSelect(product)}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                              if (
-                                e.key === "Enter" ||
-                                e.key === " "
-                              ) {
-                                e.preventDefault();
-                                handleProductSelect(product);
-                              }
-                            }}
+                            className="col-6 col-md-4 col-lg-3"
+                            key={product.id}
                           >
 
-                            <div className="customize-product-image">
-
-                              {product.image ? (
-                                <img
-                                  src={getImageUrl(product.image)}
-                                  alt={product.name}
-                                  onError={(e) => {
-                                    e.currentTarget.style.display = "none";
-                                  }}
-                                />
-                              ) : (
-                                <div className="no-product-image">
-                                  No Image
-                                </div>
-                              )}
-
-                              {selectedProduct?.id === product.id && (
-                                <div className="selected-product-badge">
-                                  ✓ Selected
-                                </div>
-                              )}
-
-                            </div>
-
-                            <div className="customize-product-info">
-
-                              <h6>{product.name}</h6>
-
-                              <p>
-                                Rs. {Number(product.price).toLocaleString(
-                                  "en-LK"
-                                )}
-                              </p>
-
-                              <button
-                                type="button"
-                                className={`select-product-btn ${
-                                  selectedProduct?.id === product.id
-                                    ? "active"
-                                    : ""
-                                }`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                            <div
+                              className={`customize-product-card ${
+                                isSelected ? "selected" : ""
+                              }`}
+                              onClick={() => handleProductSelect(product)}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (
+                                  e.key === "Enter" ||
+                                  e.key === " "
+                                ) {
+                                  e.preventDefault();
                                   handleProductSelect(product);
-                                }}
-                              >
-                                {selectedProduct?.id === product.id
-                                  ? "Selected ✓"
-                                  : "Select Design"}
-                              </button>
+                                }
+                              }}
+                            >
 
+                              <div className="customize-product-image">
+
+                                {product.image ? (
+                                  <img
+                                    src={getImageUrl(product.image)}
+                                    alt={product.name}
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = "none";
+                                    }}
+                                  />
+                                ) : (
+                                  <div className="no-product-image">
+                                    No Image
+                                  </div>
+                                )}
+
+                                {isSelected && (
+                                  <span className="selected-product-badge">
+                                    ✓ Selected
+                                  </span>
+                                )}
+
+                              </div>
+
+                              <div className="customize-product-info">
+
+                                <h6>{product.name}</h6>
+
+                                <p>
+                                  Rs. {Number(product.price).toLocaleString("en-LK")}
+                                </p>
+
+                                <button
+                                  type="button"
+                                  className={`select-product-btn ${
+                                    isSelected ? "active" : ""
+                                  }`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleProductSelect(product);
+                                  }}
+                                >
+                                  {isSelected ? "Remove ✓" : "Select Design"}
+                                </button>
+
+                              </div>
                             </div>
-                          </div>
 
-                        </div>
-                      ))}
+                          </div>
+                        );
+                      })}
 
                     </div>
                   )}
 
-                  {/* Choose Another Design Button */}
-                  {selectedProduct && (
+                  {selectedProducts.length > 0 && (
                     <button
                       type="button"
                       className="btn btn-outline-secondary mt-3"
-                      onClick={() => setSelectedProduct(null)}
+                      onClick={() => setSelectedProducts([])}
                     >
-                      ← Choose Another Design
+                      Clear All Selections
                     </button>
                   )}
+
                 </>
               )}
 
             </div>
 
-            {/* Selected Product Preview */}
-            {selectedProduct && (
-              <div className="selected-product-preview mt-4">
-
-                <h5 className="mb-3">
-                  ✓ Your Selected Design
-                </h5>
-
-                <div className="d-flex align-items-center gap-3">
-
-                  <img
-                    src={getImageUrl(selectedProduct.image)}
-                    alt={selectedProduct.name}
-                  />
-
-                  <div>
-                    <h6>{selectedProduct.name}</h6>
-
-                    <p className="mb-1">
-                      Category: {selectedProduct.category?.name}
-                    </p>
-
-                    <p className="mb-0">
-                      Price: Rs. {Number(
-                        selectedProduct.price
-                      ).toLocaleString("en-LK")}
-                    </p>
-                  </div>
-
-                </div>
-
-              </div>
-            )}
-
             <hr className="my-4" />
 
-            {/* Teddy Details */}
-            {form.gift_type === "Teddy Bear" && (
+            {/* FLOWER CUSTOMIZATION */}
+            {form.gift_type === "Gift Flowers" && (
               <>
-                <h5 className="mb-3">🧸 Teddy Details</h5>
+                <h5 className="mb-3">🌷 Flower Customization Details</h5>
 
                 <div className="row">
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Teddy Type *</label>
-
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="teddy_type"
-                      placeholder="Birthday Teddy, Cute Teddy..."
-                      value={form.teddy_type}
+                    <label>Flower Type *</label>
+                    <select
+                      className="form-select"
+                      name="flower_type"
+                      value={form.flower_type}
                       onChange={handleChange}
-                      required
-                    />
+                    >
+                      <option value="Rose Bouquet">Rose Bouquet</option>
+                      <option value="Tulip Bouquet">Tulip Bouquet</option>
+                      <option value="Sunflower Bouquet">Sunflower Bouquet</option>
+                      <option value="Mixed Flowers">Mixed Flowers</option>
+                      <option value="Artificial Flowers">Artificial Flowers</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Teddy Color *</label>
-
-                    <input
-                      type="text"
-                      className="form-control"
+                    <label>Flower Colour *</label>
+                    <select
+                      className="form-select"
                       name="color"
-                      placeholder="Brown, White, Pink..."
                       value={form.color}
                       onChange={handleChange}
-                      required
-                    />
+                    >
+                      <option value="Pink">Pink</option>
+                      <option value="Red">Red</option>
+                      <option value="White">White</option>
+                      <option value="Yellow">Yellow</option>
+                      <option value="Purple">Purple</option>
+                      <option value="Blue">Blue</option>
+                      <option value="Mixed Colours">Mixed Colours</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Teddy Size</label>
-
+                    <label>Bouquet Size *</label>
                     <select
                       className="form-select"
                       name="size"
@@ -560,75 +577,97 @@ const response = await api.post(
                       <option value="Small">Small</option>
                       <option value="Medium">Medium</option>
                       <option value="Large">Large</option>
+                      <option value="Extra Large">Extra Large</option>
                     </select>
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Name on Teddy</label>
-
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="teddy_name"
-                      placeholder="Enter a name"
-                      value={form.teddy_name}
+                    <label>Wrapping Style *</label>
+                    <select
+                      className="form-select"
+                      name="wrapping_style"
+                      value={form.wrapping_style}
                       onChange={handleChange}
-                    />
+                    >
+                      <option value="Premium">Premium Wrapping</option>
+                      <option value="Korean Style">Korean Style</option>
+                      <option value="Simple">Simple Wrapping</option>
+                      <option value="Transparent">Transparent Wrapping</option>
+                      <option value="No Wrapping">No Wrapping</option>
+                    </select>
                   </div>
 
                 </div>
               </>
             )}
 
-            {/* Gift Details */}
+            {/* GIFT ITEM DETAILS */}
             {form.gift_type === "Gift Item" && (
               <>
-                <h5 className="mb-3">🎀 Gift Details</h5>
+                <h5 className="mb-3">🎀 Gift Item Customization Details</h5>
 
-                <textarea
-                  className="form-control mb-3"
-                  name="gift_details"
-                  placeholder="Describe the gift you want to customize..."
-                  value={form.gift_details}
-                  onChange={handleChange}
-                  rows="4"
-                  required
-                />
+                <div className="mb-3">
+                  <label>Describe Your Gift Customization *</label>
+
+                  <textarea
+                    className="form-control"
+                    name="gift_details"
+                    rows="4"
+                    placeholder="Describe how you want to customize your gift item..."
+                    value={form.gift_details}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
               </>
             )}
 
+            {/* ADDITIONAL DETAILS */}
             <hr className="my-4" />
 
-            {/* Additional Details */}
             <h5 className="mb-3">💌 Additional Details</h5>
 
             <div className="mb-3">
-              <label className="form-label">Special Message</label>
+              <label>Additional Details</label>
+
+              <textarea
+                className="form-control"
+                name="gift_details"
+                rows="3"
+                placeholder="Any additional information..."
+                value={form.gift_type === "Gift Flowers" ? form.gift_details : ""}
+                onChange={handleChange}
+                disabled={form.gift_type === "Gift Item"}
+              />
+            </div>
+
+            <div className="mb-3">
+              <label>Special Message</label>
 
               <textarea
                 className="form-control"
                 name="message"
-                placeholder="Enter your special message..."
+                rows="3"
+                placeholder="Write your special message..."
                 value={form.message}
                 onChange={handleChange}
-                rows="3"
               />
             </div>
 
             <div className="mb-4">
-              <label className="form-label">Other Requirements</label>
+              <label>Other Requirements</label>
 
               <textarea
                 className="form-control"
                 name="requirements"
-                placeholder="Any other customization requirements..."
+                rows="3"
+                placeholder="Any other requirements..."
                 value={form.requirements}
                 onChange={handleChange}
-                rows="3"
               />
             </div>
 
-            {/* Error */}
+            {/* ERROR */}
             {error && (
               <div
                 className="alert alert-danger"
@@ -638,22 +677,22 @@ const response = await api.post(
               </div>
             )}
 
-            {/* Success */}
+            {/* SUCCESS */}
             {success && (
               <div className="alert alert-success">
                 {success}
               </div>
             )}
 
-            {/* Submit */}
+            {/* SUBMIT */}
             <button
-              className="btn btn-primary w-100 py-2"
               type="submit"
+              className="btn btn-primary w-100 py-2"
               disabled={loading || productsLoading}
             >
               {loading
                 ? "Submitting..."
-                : "Submit Customization"}
+                : "Submit Customization 🎀"}
             </button>
 
           </form>

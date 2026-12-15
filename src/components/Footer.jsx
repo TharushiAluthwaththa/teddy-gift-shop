@@ -6,7 +6,7 @@ function Footer() {
       <div className="footer-container">
 
         <div className="footer-about">
-          <h2>🧸 TeddyLove</h2>
+          <h2>LUVINA</h2>
           <p>
             Making your special moments more memorable
             with lovely teddy bears and personalized gifts.
@@ -32,14 +32,14 @@ function Footer() {
         <div>
           <h3>Contact</h3>
           <p>📧 teddylove@gmail.com</p>
-          <p>📍 Sri Lanka</p>
+          <p>📍 Rathnapura, Sri Lanka</p>
           <p>📱 +94 70 453 0906</p>
         </div>
 
       </div>
 
       <div className="footer-bottom">
-        © 2026 TeddyLove. All Rights Reserved.
+        © 2026 LUVINA. All Rights Reserved.
       </div>
     </footer>
   );

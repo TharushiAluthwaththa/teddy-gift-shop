@@ -6,11 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, MustVerifyEmailTrait;
 
+    // Fields allowed for mass assignment
     protected $fillable = [
         'name',
         'email',
@@ -18,11 +21,13 @@ class User extends Authenticatable
         'role',
     ];
 
+    // Hide sensitive fields from JSON responses
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    // Default values and data types
     protected function casts(): array
     {
         return [

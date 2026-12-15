@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Product;
 
 class CustomizeTeddy extends Model
 {
@@ -23,6 +22,12 @@ class CustomizeTeddy extends Model
         'status',
     ];
 
+    // Default status for new customization requests
+    protected $attributes = [
+        'status' => 'Pending',
+    ];
+
+    // Relationship with Product
     public function product()
     {
         return $this->belongsTo(Product::class);

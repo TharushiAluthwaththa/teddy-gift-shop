@@ -14,62 +14,119 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check logged-in user
+  // Check logged-in user when website loads
   useEffect(() => {
-    const token = localStorage.getItem("auth_token");
+    const checkUser = async () => {
+      const token = localStorage.getItem("auth_token");
 
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+      if (!token) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
 
-    api.get("/user")
-      .then((response) => {
+      try {
+        const response = await api.get("/user");
         setUser(response.data);
-      })
-      .catch(() => {
+      } catch (error) {
+        console.error("Authentication check failed:", error);
+
         localStorage.removeItem("auth_token");
         setUser(null);
-      })
-      .finally(() => {
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+
+    checkUser();
   }, []);
 
-  // Login
-  const login = async (email, password) => {
-    const response = await api.post("/login", {
-      email,
-      password,
-    });
+  // Login - Customer and Admin
+  const login = async (
+    email,
+    password,
+    expectedRole = "any"
+  ) => {
+    try {
+      const response = await api.post("/login", {
+        email,
+        password,
+      });
 
-    const { user, token } = response.data;
+      const {
+        user: loggedInUser,
+        token,
+      } = response.data;
 
-    localStorage.setItem("auth_token", token);
-    setUser(user);
+      // Check account role
+      if (
+        expectedRole !== "any" &&
+        loggedInUser.role !== expectedRole
+      ) {
+        localStorage.setItem("auth_token", token);
 
-    return user;
+        try {
+          await api.post("/logout");
+        } catch (error) {
+          console.error("Temporary token logout failed:", error);
+        } finally {
+          localStorage.removeItem("auth_token");
+        }
+
+        throw new Error(
+          expectedRole === "admin"
+            ? "CUSTOMER_LOGIN_NOT_ALLOWED"
+            : "ADMIN_LOGIN_NOT_ALLOWED"
+        );
+      }
+
+      localStorage.setItem("auth_token", token);
+      setUser(loggedInUser);
+
+      return loggedInUser;
+
+    } catch (error) {
+      if (
+        error.response?.status === 403 &&
+        error.response?.data?.email_not_verified
+      ) {
+        throw new Error("EMAIL_NOT_VERIFIED");
+      }
+
+      throw error;
+    }
   };
 
-  // Register
+  // Register - Customer accounts only
   const register = async (formData) => {
     const response = await api.post(
       "/register",
       formData
     );
 
-    const { user, token } = response.data;
+    // Registration does not automatically log in
+    localStorage.removeItem("auth_token");
+    setUser(null);
 
-    localStorage.setItem("auth_token", token);
-    setUser(user);
+    return response.data;
+  };
 
-    return user;
+  // Resend verification email
+  const resendVerificationEmail = async (email) => {
+    const response = await api.post(
+      "/email/resend",
+      { email }
+    );
+
+    return response.data;
   };
 
   // Logout
   const logout = async () => {
     try {
       await api.post("/logout");
+    } catch (error) {
+      console.error("Logout error:", error);
     } finally {
       localStorage.removeItem("auth_token");
       setUser(null);
@@ -81,9 +138,11 @@ export function AuthProvider({ children }) {
     loading,
     login,
     register,
+    resendVerificationEmail,
     logout,
     isAuthenticated: Boolean(user),
     isAdmin: user?.role === "admin",
+    isCustomer: user?.role === "customer",
   };
 
   return (

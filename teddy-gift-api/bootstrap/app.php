@@ -15,10 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
-        // Admin Middleware
-        $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
-        ]);
+        // Admin customer Middleware
+       
+
+$middleware->alias([
+    'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+    'customer' => \App\Http\Middleware\EnsureUserIsCustomer::class,
+]);
 
         // API requests should not redirect to a login page
         $middleware->redirectGuestsTo(function (Request $request) {
